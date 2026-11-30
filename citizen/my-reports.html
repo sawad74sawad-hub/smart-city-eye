@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بلاغاتي | عين المدينة الذكية</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/portal-citizen.css">
+</head>
+<body>
+
+  <!-- Top Simple Nav -->
+  <header style="background-color: #ffffff; border-bottom: 1px solid var(--color-border); padding: 12px 0;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <a href="./dashboard.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+      <div style="display: flex; gap: var(--space-2);">
+        <a href="./submit-report.html" class="btn btn-primary btn-sm" style="border-radius: var(--radius-full);">
+          + بلاغ جديد
+        </a>
+        <a href="./dashboard.html" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
+          الرئيسية
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: var(--space-8);">
+    <div class="container" style="max-width: 860px;">
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); flex-wrap: wrap; gap: var(--space-3);">
+        <div>
+          <span class="auth-badge">سجل البلاغات</span>
+          <h1 style="font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: 4px;">
+            بلاغاتي السابقة
+          </h1>
+          <p style="font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: 0;">
+            تابع كل ما يحدث لبلاغاتك خطوة بخطوة حتى اكتمال الصيانة الميدانية.
+          </p>
+        </div>
+
+        <div style="font-size: var(--text-xs); color: var(--color-text-subtle);">
+          إجمالي البلاغات: <strong id="reportsCountTotal" style="color: var(--color-primary);">0</strong>
+        </div>
+      </div>
+
+      <!-- قائمة بطاقات البلاغات -->
+      <div class="reports-list-grid" id="reportsListContainer">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- حالة عدم وجود بلاغات -->
+      <div id="noReportsBox" style="display: none; background: #fff; border: 1.5px dashed var(--color-border); border-radius: var(--radius-xl); padding: var(--space-12); text-align: center;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-inline: auto; margin-bottom: var(--space-3); color: var(--color-text-subtle);">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <h3 style="font-size: var(--text-xl); color: var(--color-primary); margin-bottom: 6px;">لا توجد بلاغات مسجلة حالياً</h3>
+        <p style="font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-5);">إذا لاحظت أي مشكلة في منطقتك، يمكنك رفعها في ثوانٍ وسيقوم الفريق بمعالجتها.</p>
+        <a href="./submit-report.html" class="btn btn-primary btn-md" style="border-radius: var(--radius-md);">
+          أبلغ عن مشكلة الآن
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../assets/js/store.js"></script>
+  <script>
+
+    let citizen = Store.getCitizenSession();
+    if (!citizen) {
+      citizen = { name: 'أحمد بن عبد الله', phone: '0501234567' };
+      Store.setCitizenSession(citizen);
+    }
+
+    const reports = Store.getReports({ phone: citizen.phone });
+    const container = document.getElementById('reportsListContainer');
+    const noReportsBox = document.getElementById('noReportsBox');
+    const countTotal = document.getElementById('reportsCountTotal');
+
+    countTotal.textContent = reports.length;
+
+    if (reports.length === 0) {
+      noReportsBox.style.display = 'block';
+    } else {
+      container.innerHTML = reports.map(report => {
+        // تحديد لون الحالة
+        let statusClass = 'in_progress';
+        let statusBadgeStyle = 'background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a;';
+        if (report.status === 'resolved') {
+          statusBadgeStyle = 'background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;';
+        } else if (report.status === 'received') {
+          statusBadgeStyle = 'background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;';
+        }
+
+        // الأيقونة حسب القطاع
+        let iconSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>`;
+        if (report.category === 'الطرق والشوارع' || report.category === 'الأرصفة') {
+          iconSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="7" x2="12" y2="10"/><line x1="12" y1="14" x2="12" y2="17"/></svg>`;
+        } else if (report.category === 'الإنارة') {
+          iconSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a6 6 0 0 0-6 6c0 2.22 1.21 4.16 3 5.2V17a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-3.8c1.79-1.04 3-2.98 3-5.2a6 6 0 0 0-6-6Z"/></svg>`;
+        } else if (report.category === 'النظافة') {
+          iconSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>`;
+        } else if (report.category === 'المياه والمجاري') {
+          iconSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+        }
+
+        return `
+          <a href="./report-details.html?id=${report.id}" class="report-item-card">
+            
+            <div class="report-item-main">
+              <div class="report-item-thumb">
+                ${report.photo ? `<img src="${report.photo}" style="width:100%;height:100%;object-fit:cover;" alt="صورة البلاغ">` : iconSvg}
+              </div>
+
+              <div class="report-item-details">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 2px;">
+                  <span style="font-family: monospace; font-size: 11px; font-weight: 700; color: var(--color-primary); background: var(--color-primary-surface); padding: 2px 6px; border-radius: 4px; direction: ltr;">
+                    ${report.id}
+                  </span>
+                  <span style="font-size: 12px; font-weight: 700; color: var(--color-text-muted);">
+                    ${report.category}
+                  </span>
+                </div>
+                
+                <h4>${report.title}</h4>
+                
+                <div class="report-item-meta">
+                  <span>📍 ${report.location}</span>
+                  <span>•</span>
+                  <span>📅 ${report.date} (${report.time})</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; ${statusBadgeStyle}">
+                ${report.statusArabic}
+              </span>
+              <span style="font-size: 12px; font-weight: 700; color: var(--color-primary);">
+                عرض التفاصيل ←
+              </span>
+            </div>
+
+          </a>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

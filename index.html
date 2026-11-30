@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="عين المدينة الذكية (Smart City Eye) - منصة حضرية ذكية تربط المواطن بالجهات البلدية للإبلاغ عن مشاكل الخدمات ومتابعة معالجتها والمساهمة في تطوير المدينة.">
+  <title>Smart City Eye | عين المدينة الذكية</title>
+  
+  <!-- Favicon / Visual Mark -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230a4d3c'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z'/></svg>">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. Navigation Bar (شريط التنقل بأزرار وبطاقات بيضاوية ملساء ومنفصلة)
+       ====================================================================== -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      
+      <!-- Brand Logo: عين + موقع جغرافي + مدينة -->
+      <a href="#home" class="brand-logo" aria-label="الصفحة الرئيسية - عين المدينة الذكية">
+        <div class="brand-icon">
+          <!-- Geometric Eye + Geo Location Pin + Urban Smart Beacon -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <!-- مسار العين الحاضنة -->
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <!-- دبوس الموقع الجغرافي المركزي -->
+            <path d="M12 7.2C10.4 7.2 9.2 8.4 9.2 10C9.2 12.1 12 14.8 12 14.8C12 14.8 14.8 12.1 14.8 10C14.8 8.4 13.6 7.2 12 7.2Z" fill="currentColor" fill-opacity="0.25"/>
+            <!-- بؤبؤ العين / منارة المدينة الذكية -->
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+            <!-- خط الأفق الحضري في قاعدة الدبوس -->
+            <line x1="8.5" y1="16.5" x2="15.5" y2="16.5" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links: بطاقات صغيرة بيضاوية ملساء ومفصولة بصريًا -->
+      <nav class="nav-links" aria-label="القائمة الرئيسية">
+        <a href="#home" class="nav-link active">الرئيسية</a>
+        <a href="./citizen/submit-report.html" class="nav-link">أبلغ عن مشكلة</a>
+        <a href="./citizen/my-reports.html" class="nav-link">بلاغاتي</a>
+        <a href="#about" class="nav-link">عن النظام</a>
+      </nav>
+
+      <!-- Nav Actions: فصل واضح بين بوابة المواطن وبوابة الموظفين الحكومية -->
+      <div class="nav-actions">
+        <!-- دخول المواطن (واضح ومميز) -->
+        <a href="./citizen/login.html" class="btn-login-nav">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>دخول المواطن</span>
+        </a>
+
+        <!-- دخول الموظفين (حكومي رسمي بدون خيار إنشاء حساب) -->
+        <a href="./gov/login.html" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full); font-size: var(--text-xs); background-color: #ffffff; border-color: var(--color-border); color: var(--color-primary); font-weight: 700;">
+          <span>🔒 دخول الموظفين</span>
+        </a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button type="button" class="mobile-menu-btn" id="mobileMenuToggle" aria-label="فتح القائمة" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu: أزرار بيضاوية واضحة للهواتف -->
+  <div class="mobile-nav-drawer" id="mobileDrawer">
+    <a href="#home" class="mobile-nav-link active">الرئيسية</a>
+    <a href="./citizen/submit-report.html" class="mobile-nav-link">أبلغ عن مشكلة</a>
+    <a href="./citizen/my-reports.html" class="mobile-nav-link">بلاغاتي</a>
+    <a href="#about" class="mobile-nav-link">عن النظام</a>
+    
+    <div style="display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--color-border);">
+      <a href="./citizen/login.html" class="btn btn-primary" style="width: 100%;">
+        👤 دخول المواطن
+      </a>
+      <a href="./gov/login.html" class="btn btn-secondary" style="width: 100%;">
+        🔒 دخول الموظفين (الجهات البلدية)
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         2. Hero Section (منطقة ترحيبية راقية بلمسة شبكة حضرية ذكية)
+         ====================================================================== -->
+    <section class="hero-section" id="home">
+      <!-- خلفية هندسية رقيقة مستوحاة من شبكة ومواقع خدمات المدينة -->
+      <div class="hero-ambient-pattern" aria-hidden="true"></div>
+      <div class="hero-network-vectors" aria-hidden="true">
+        <svg viewBox="0 0 1200 600" fill="none" preserveAspectRatio="none">
+          <path d="M120 100 L320 180 L520 120 L780 230 L1080 150" stroke="#0a4d3c" stroke-width="1.2" stroke-dasharray="5 5"/>
+          <path d="M180 340 L380 270 L620 370 L860 290 L1120 360" stroke="#c5a059" stroke-width="1" stroke-dasharray="4 4"/>
+          <circle cx="320" cy="180" r="4.5" fill="#0a4d3c"/>
+          <circle cx="520" cy="120" r="5" fill="#c5a059"/>
+          <circle cx="780" cy="230" r="4.5" fill="#0a4d3c"/>
+          <circle cx="380" cy="270" r="4" fill="#0a4d3c"/>
+          <circle cx="620" cy="370" r="5" fill="#c5a059"/>
+        </svg>
+      </div>
+
+      <div class="container hero-grid">
+        
+        <!-- Hero Text & CTAs -->
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            <span>بوابة المشاركة البلدية الموحدة</span>
+          </div>
+
+          <!-- العنوان الرئيسي البارز -->
+          <h1 class="hero-title">صوتك يساهم في تطوير مدينتك</h1>
+          
+          <p class="hero-subtitle">
+            أرسل مشكلة أو احتياجًا في منطقتك وتابع ما يحدث لبلاغك خطوة بخطوة.
+          </p>
+
+          <div class="hero-actions">
+            <!-- الزر الأساسي: Primary CTA بلون أخضر زمردي داكن -->
+            <a href="./citizen/submit-report.html" class="btn btn-primary btn-lg">
+              <svg class="btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>أبلغ عن مشكلة</span>
+            </a>
+
+            <!-- الزر الثانوي: واضح ومتناسق -->
+            <a href="./citizen/my-reports.html" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>تابع بلاغي</span>
+            </a>
+          </div>
+
+          <!-- Quick Trust Metrics / Indicators -->
+          <div class="hero-stats">
+            <div class="hero-stat-item">
+              <span class="hero-stat-num">مباشر</span>
+              <span class="hero-stat-label">ربط مع الجهة البلدية</span>
+            </div>
+            <div class="hero-stat-item">
+              <span class="hero-stat-num">شفافية</span>
+              <span class="hero-stat-label">تتبع مستمر للبلاغات</span>
+            </div>
+            <div class="hero-stat-item">
+              <span class="hero-stat-num">تكامل</span>
+              <span class="hero-stat-label">للمواطن والمسؤول</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- بطاقة البلاغ المطورة: رحلة البلاغ في 4 مراحل واضحة -->
+        <div class="hero-visual">
+          <div class="hero-card-preview">
+            <div class="preview-top-bar">
+              <span class="preview-status-pill">
+                <span class="pulse-dot"></span>
+                <span>قيد المعالجة الميدانية</span>
+              </span>
+              <span class="preview-report-id">#SCE-2026-8941</span>
+            </div>
+
+            <div class="preview-report-content">
+              <h3 class="preview-report-title">إصلاح هبوط إسفلتي بشارع الملك فيصل</h3>
+              <div class="preview-report-meta">
+                <span class="meta-badge">قسم: صيانة الطرق</span>
+                <span class="meta-badge">حي: الروضة</span>
+                <span class="meta-badge">منذ 3 ساعات</span>
+              </div>
+              <p class="preview-report-desc">
+                تم استلام البلاغ وتوجيهه إلى فرقة الصيانة الميدانية في بلدية وسط المدينة، وبدأت أعمال التسوية وسفلتة الموقع المتضرر.
+              </p>
+            </div>
+
+            <!-- رحلة البلاغ: تم الاستلام ← تمت الإحالة ← قيد المعالجة ← تمت المعالجة -->
+            <div class="journey-track-header">
+              <span>مسار معالجة البلاغ</span>
+              <span style="color: var(--color-text-subtle); font-weight: normal;">المرحلة 3 من 4</span>
+            </div>
+
+            <div class="journey-steps">
+              <!-- 1. تم الاستلام (مكتمل) -->
+              <div class="journey-step-item is-done">
+                <div class="journey-step-node">✓</div>
+                <div class="journey-step-content">
+                  <div class="journey-step-title">تم الاستلام</div>
+                  <div class="journey-step-desc">تم تسجيل البلاغ في النظام وتوثيق إحداثيات الموقع وصور الحالة.</div>
+                </div>
+              </div>
+
+              <!-- 2. تمت الإحالة (مكتمل) -->
+              <div class="journey-step-item is-done">
+                <div class="journey-step-node">✓</div>
+                <div class="journey-step-content">
+                  <div class="journey-step-title">تمت الإحالة</div>
+                  <div class="journey-step-desc">أحيل البلاغ رسميًا إلى إدارة صيانة الطرق بالبلدية وتحديد أولوية التنفيذ.</div>
+                </div>
+              </div>
+
+              <!-- 3. قيد المعالجة (جاري حاليًا) -->
+              <div class="journey-step-item is-current">
+                <div class="journey-step-node">⚙</div>
+                <div class="journey-step-content">
+                  <div class="journey-step-title">قيد المعالجة</div>
+                  <div class="journey-step-desc">فرقة الصيانة الميدانية تباشر أعمال التسوية والمعالجة الإسفلتية في الموقع.</div>
+                </div>
+              </div>
+
+              <!-- 4. تمت المعالجة (المرحلة القادمة) -->
+              <div class="journey-step-item is-next">
+                <div class="journey-step-node">4</div>
+                <div class="journey-step-content">
+                  <div class="journey-step-title">تمت المعالجة</div>
+                  <div class="journey-step-desc">فحص الجودة النهائي، إرفاق صور الإنجاز بعد الإصلاح، وإغلاق البلاغ.</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. Services Categories Section (أقسام الخدمات في بطاقات أنيقة وأيقونات موحدة)
+         ====================================================================== -->
+    <section class="section" id="services">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">القطاعات والخدمات</span>
+          <h2 class="section-title">أقسام الخدمات المشمولة بالبلاغات</h2>
+          <p class="section-description">
+            اختر نوع الخدمة التي ترغب بالإبلاغ عن مشكلة فيها أو تقديم مقترح لتطويرها.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          
+          <!-- 1. الطرق والشوارع -->
+          <a href="./citizen/submit-report.html" class="service-card">
+            <div class="service-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                <line x1="12" y1="7" x2="12" y2="10"/>
+                <line x1="12" y1="14" x2="12" y2="17"/>
+              </svg>
+            </div>
+            <h3 class="service-title">الطرق والشوارع</h3>
+            <p class="service-description">
+              معالجة حفر الإسفلت، الأرصفة المتضررة، اللوحات الإرشادية ومطبات التهدئة المرورية.
+            </p>
+          </a>
+
+          <!-- 2. الإنارة -->
+          <a href="./citizen/submit-report.html" class="service-card">
+            <div class="service-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a6 6 0 0 0-6 6c0 2.22 1.21 4.16 3 5.2V17a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-3.8c1.79-1.04 3-2.98 3-5.2a6 6 0 0 0-6-6Z"/>
+                <path d="M9 21h6"/>
+              </svg>
+            </div>
+            <h3 class="service-title">الإنارة</h3>
+            <p class="service-description">
+              أعمدة الإنارة المطفأة، الكابلات المكشوفة، وصيانة شبكات إضاءة الشوارع والأحياء.
+            </p>
+          </a>
+
+          <!-- 3. النظافة -->
+          <a href="./citizen/submit-report.html" class="service-card">
+            <div class="service-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+              </svg>
+            </div>
+            <h3 class="service-title">النظافة</h3>
+            <p class="service-description">
+              تراكم النفايات، مخلفات الهدم والبناء، ونظافة الساحات والأماكن العامة في الأحياء.
+            </p>
+          </a>
+
+          <!-- 4. المياه والمجاري -->
+          <a href="./citizen/submit-report.html" class="service-card">
+            <div class="service-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <h3 class="service-title">المياه والمجاري</h3>
+            <p class="service-description">
+              تجمعات مياه الأمطار، كسور أنابيب المياه، وانسداد وتلف أغطية غرف الصرف الصحي.
+            </p>
+          </a>
+
+          <!-- 5. الحدائق والمساحات العامة -->
+          <a href="./citizen/submit-report.html" class="service-card">
+            <div class="service-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 10v.01"/>
+                <path d="M14 10v.01"/>
+                <path d="M12 2a7 7 0 0 0-7 7c0 4 7 13 7 13s7-9 7-13a7 7 0 0 0-7-7Z"/>
+              </svg>
+            </div>
+            <h3 class="service-title">الحدائق والمساحات العامة</h3>
+            <p class="service-description">
+              صيانة المماشي، ألعاب الأطفال، ري المسطحات الخضراء ومقاعد الجلوس في المتنزهات.
+            </p>
+          </a>
+
+          <!-- 6. خدمات أخرى -->
+          <a href="./citizen/submit-report.html" class="service-card">
+            <div class="service-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <h3 class="service-title">خدمات أخرى</h3>
+            <p class="service-description">
+              التشوهات البصرية، الإشغالات غير المرخصة، والملاحظات العامة التي تهم أهالي الحي.
+            </p>
+          </a>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. How It Works Section (كيف يعمل النظام في 3 خطوات)
+         ====================================================================== -->
+    <section class="section section-muted" id="how-it-works">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">آلية العمل</span>
+          <h2 class="section-title">كيف يعمل نظام عين المدينة؟</h2>
+          <p class="section-description">
+            ثلاث خطوات مباشرة تضمن وصول صوتك من مكان المشكلة حتى معالجتها رسميًا.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          
+          <!-- الخطوة 1 -->
+          <div class="step-card">
+            <div class="step-number-badge">1</div>
+            <h3 class="step-title">أرسل البلاغ</h3>
+            <p class="step-description">
+              حدد موقع المشكلة بنقرة واحدة، اختر نوع الخدمة وأرفق صورة وتفاصيل سريعة عن الحالة.
+            </p>
+          </div>
+
+          <!-- الخطوة 2 -->
+          <div class="step-card">
+            <div class="step-number-badge">2</div>
+            <h3 class="step-title">يصل إلى الجهة المختصة</h3>
+            <p class="step-description">
+              يستقبل موظفو البلدية البلاغ فورًا، ويتم تصنيفه وإحالته مباشرة إلى القسم أو المقاول المعني.
+            </p>
+          </div>
+
+          <!-- الخطوة 3 -->
+          <div class="step-card">
+            <div class="step-number-badge">3</div>
+            <h3 class="step-title">تابع حالة المعالجة</h3>
+            <p class="step-description">
+              احصل على رقم تتبع لمشاهدة التحديثات وصور الإنجاز بعد اكتمال الصيانة الميدانية.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. Beyond Complaints Section (شراكة لتطوير المدينة)
+         ====================================================================== -->
+    <section class="section" id="about">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">تطوير حضري متكامل</span>
+          <h2 class="section-title">ليس مجرد شكاوى.. بل شراكة لبناء مدينتنا</h2>
+          <p class="section-description">
+            نظام "عين المدينة الذكية" صُمم ليكون نافذة شاملة تعزز المشاركة الإيجابية في الارتقاء بجودة الحياة الحضرية:
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          
+          <!-- بلاغات -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="pillar-content">
+              <h4>بلاغات الحالات الطارئة والخلل</h4>
+              <p>رصد فوري وسريع للأعطال والتشوهات التي تحتاج تدخلاً عاجلاً من فرق الصيانة الميدانية.</p>
+            </div>
+          </div>
+
+          <!-- مقترحات -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+            </div>
+            <div class="pillar-content">
+              <h4>مقترحات التطوير والتحسين</h4>
+              <p>مشاركة أفكار وحلول مبتكرة لتجميل الأحياء، وتسهيل حركة المشاة، وتنظيم المساحات العامة.</p>
+            </div>
+          </div>
+
+          <!-- احتياجات لتطوير المنطقة -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </div>
+            <div class="pillar-content">
+              <h4>احتياجات لتطوير المنطقة</h4>
+              <p>حصر النواقص الحضرية، مثل طلب حدائق جديدة، ممرات مشاة، أو زيادة حاويات وإضاءة في شوارع الحي.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Municipal & Citizen Bridge Callout -->
+        <div class="civic-banner" style="margin-top: var(--space-12);">
+          <div class="civic-banner-content">
+            <h3>منصة موحدة تربط المواطن بغرفة عمليات البلدية</h3>
+            <p>
+              نهدف إلى تمكين الإدارة الحضرية المبنية على البيانات الدقيقة، وتسريع وقت الاستجابة، وتحقيق مبدأ الشفافية الكاملة بين المجتمع والأجهزة الخدمية.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-action="open-report" style="border-color: #fff; color: var(--color-primary); background: #ffffff; font-weight: 700;">
+            شاركنا الآن
+          </button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       6. Footer (تذييل الصفحة)
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        
+        <div>
+          <div class="brand-logo" style="margin-bottom: var(--space-2);">
+            <div class="brand-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+                <path d="M12 7.2C10.4 7.2 9.2 8.4 9.2 10C9.2 12.1 12 14.8 12 14.8C12 14.8 14.8 12.1 14.8 10C14.8 8.4 13.6 7.2 12 7.2Z" fill="currentColor" fill-opacity="0.25"/>
+                <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-title-ar">عين المدينة الذكية</span>
+              <span class="brand-title-en">Smart City Eye</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            نظام معلومات حضري ذكي يربط المواطنين بالجهة البلدية المسؤولة، لتعزيز جودة الحياة وتسهيل متابعة بلاغات واحتياجات الخدمات العامة.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">روابط سريعة</h4>
+          <ul class="footer-links">
+            <li><a href="#home" class="footer-link">الرئيسية</a></li>
+            <li><a href="#services" class="footer-link" data-action="open-report">أبلغ عن مشكلة</a></li>
+            <li><a href="#tracking" class="footer-link" data-action="open-track">متابعة البلاغات</a></li>
+            <li><a href="#how-it-works" class="footer-link">آلية العمل</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">أقسام الخدمات</h4>
+          <ul class="footer-links">
+            <li><a href="#services" class="footer-link">الطرق والشوارع</a></li>
+            <li><a href="#services" class="footer-link">الإنارة والكهرباء</a></li>
+            <li><a href="#services" class="footer-link">النظافة العامة</a></li>
+            <li><a href="#services" class="footer-link">المياه والحدائق</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          جميع الحقوق محفوظة © 2026 <strong>Smart City Eye (عين المدينة الذكية)</strong>
+        </div>
+        <div class="graduation-badge">
+          🎓 مشروع تخرج جامعي لنظم المعلومات الحضرية الذكية
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       7. Interactive Prototypes Modals (معاينة واجهة المتابعة والبلاغ)
+       ====================================================================== -->
+
+  <!-- Modal: متابعة البلاغ (Track Report Preview) -->
+  <div class="modal-overlay" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trackModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-action="close-modal" aria-label="إغلاق">
+        ✕
+      </button>
+
+      <div class="modal-header">
+        <h3 id="trackModalTitle">متابعة حالة بلاغ</h3>
+        <p>أدخل رقم البلاغ المرسل لك عبر الرسائل النصية لمتابعة الإجراءات البلدية المتخذة.</p>
+      </div>
+
+      <form id="trackDemoForm">
+        <div class="modal-input-group">
+          <label class="modal-input-label" for="reportNumberInput">رقم البلاغ</label>
+          <input 
+            type="text" 
+            id="reportNumberInput" 
+            class="modal-input" 
+            placeholder="مثال: SCE-2026-8941" 
+            value="SCE-2026-8941" 
+            dir="ltr"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          استعلام عن حالة البلاغ
+        </button>
+      </form>
+
+      <!-- Simulated Tracking Result Box -->
+      <div id="trackDemoResult" class="tracking-preview-card" style="margin-top: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 8px;">
+          <span style="font-size: var(--text-xs); color: var(--color-text-subtle);">رقم البلاغ: <strong style="color: var(--color-primary);">SCE-2026-8941</strong></span>
+          <span class="preview-status-pill" style="font-size: 11px;">قيد المعالجة</span>
+        </div>
+
+        <div style="margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);">
+          <div style="display: flex; gap: 10px; align-items: flex-start;">
+            <span style="color: var(--color-primary); font-weight: bold;">✓</span>
+            <div style="font-size: var(--text-sm);">
+              <strong>تم الاستلام وتوثيق البلاغ</strong>
+              <div style="color: var(--color-text-subtle); font-size: var(--text-xs);">تاريخ الإرسال: اليوم 09:15 ص</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-start;">
+            <span style="color: var(--color-primary); font-weight: bold;">✓</span>
+            <div style="font-size: var(--text-sm);">
+              <strong>تمت الإحالة لإدارة صيانة الطرق</strong>
+              <div style="color: var(--color-text-subtle); font-size: var(--text-xs);">تم تعيين المقاول الميداني المختص</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-start;">
+            <span style="color: #d97706; font-weight: bold;">⚙</span>
+            <div style="font-size: var(--text-sm); color: #92400e;">
+              <strong>قيد المعالجة الميدانية</strong>
+              <div style="color: var(--color-text-subtle); font-size: var(--text-xs);">الفرقة باشرت أعمال التسوية بموقع البلاغ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: أبلغ عن مشكلة (Report Issue Flow Preview) -->
+  <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-action="close-modal" aria-label="إغلاق">
+        ✕
+      </button>
+
+      <div class="modal-header">
+        <h3 id="reportModalTitle">تقديم بلاغ جديد</h3>
+        <p>القسم المحدد: <strong id="selectedCategoryText" style="color: var(--color-primary);">عام</strong></p>
+      </div>
+
+      <div style="background-color: var(--color-primary-surface); border: 1px solid rgba(10, 77, 60, 0.2); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">
+        <p style="font-size: var(--text-sm); color: var(--color-primary); line-height: 1.6; margin: 0;">
+          📌 <strong>ملاحظة المرحلة الحالية:</strong> تم تحديث الهوية البصرية وشريط التنقل وبطاقة رحلة البلاغ بنجاح. سيتم تفعيل نموذج إدخال البلاغات، وإرفاق الصور، وتحديد الموقع الجغرافي، وربط قاعدة البيانات في المراحل القادمة خطوة بخطوة بعد المراجعة.
+        </p>
+      </div>
+
+      <button type="button" class="btn btn-secondary" data-action="close-modal" style="width: 100%;">
+        فهمت ذلك، العودة للرئيسية
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: تسجيل الدخول (Login Preview Notice) -->
+  <div class="modal-overlay" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" data-action="close-modal" aria-label="إغلاق">
+        ✕
+      </button>
+
+      <div class="modal-header">
+        <h3 id="loginModalTitle">بوابة الدخول الموحدة</h3>
+        <p>خدمة الدخول للمواطنين وموظفي الجهات البلدية.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4);">
+        <div style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); background: #ffffff;">
+          <h4 style="font-size: var(--text-base); color: var(--color-primary); margin-bottom: 4px;">بوابة المواطن</h4>
+          <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin: 0;">متابعة البلاغات الشخصية وتحديث البيانات (سيتم تفعيلها في مرحلة الربط).</p>
+        </div>
+        <div style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); background: #ffffff;">
+          <h4 style="font-size: var(--text-base); color: var(--color-primary); margin-bottom: 4px;">بوابة موظف البلدية</h4>
+          <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin: 0;">استقبال البلاغات، فرزها وتوجيهها للفرق الميدانية (سيتم بناؤها في المراحل اللاحقة).</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" data-action="close-modal" style="width: 100%;">
+        إغلاق
+      </button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./assets/js/main.js"></script>
+</body>
+</html>

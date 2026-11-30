@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="عين المدينة الذكية (Smart City Eye) - المنظومة البلدية الذكية للرصد الحضري التلقائي وتصنيف البلاغات بالذكاء الاصطناعي والخرائط التفاعلية.">
+  <title>Smart City Eye | عين المدينة الذكية (المنظومة الذكية الموحدة V1.0)</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230a4d3c'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z'/></svg>">
+
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet & OpenStreetMap CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    /* ==========================================================================
+       1. Design System & CSS Variables
+       ========================================================================== */
+    :root {
+      --color-primary: #0a4d3c;
+      --color-primary-dark: #07382b;
+      --color-primary-light: #12634e;
+      --color-primary-surface: #e9f3ef;
+      
+      --color-secondary: #2e7d68;
+      --color-secondary-light: #e4f2ee;
+      --color-secondary-dark: #1e5a4b;
+
+      --color-accent: #c5a059;
+      --color-accent-light: #f7f3ea;
+      --color-accent-dark: #9e7b36;
+
+      --color-bg: #faf7f2;
+      --color-bg-alt: #f3efe8;
+      --color-surface: #ffffff;
+      --color-surface-warm: #fcfbf9;
+      
+      --color-text-main: #181e24;
+      --color-text-muted: #4a5568;
+      --color-text-subtle: #718096;
+      
+      --color-border: #e6e1d8;
+      --color-border-subtle: #ede9e1;
+
+      --font-arabic: 'Tajawal', 'Cairo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --radius-full: 9999px;
+
+      --shadow-xs: 0 1px 2px 0 rgba(10, 77, 60, 0.03);
+      --shadow-sm: 0 2px 5px 0 rgba(10, 77, 60, 0.04);
+      --shadow-md: 0 6px 18px -2px rgba(10, 77, 60, 0.07);
+      --shadow-lg: 0 16px 32px -4px rgba(10, 77, 60, 0.1);
+
+      --transition-fast: 150ms ease;
+      --transition-normal: 240ms ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      direction: rtl;
+      text-align: right;
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-arabic);
+      background-color: var(--color-bg);
+      color: var(--color-text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--color-primary);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    a { color: var(--color-primary); text-decoration: none; }
+    ul, ol { list-style: none; }
+    img, svg { display: block; max-width: 100%; }
+    button { font-family: inherit; border: none; background: none; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: #ffffff;
+      border: 1px solid var(--color-primary-dark);
+      box-shadow: 0 4px 12px rgba(10, 77, 60, 0.22);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-dark);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(10, 77, 60, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--color-primary);
+      border: 1.5px solid var(--color-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-primary-surface);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm { padding: 0.45rem 1rem; font-size: 0.875rem; }
+    .btn-lg { padding: 0.95rem 2.2rem; font-size: 1.1rem; }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(250, 247, 242, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-border);
+      height: 76px;
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(145deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(10, 77, 60, 0.22);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: rgba(243, 239, 232, 0.6);
+      padding: 5px 6px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 1.15rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #2d3748;
+      border-radius: var(--radius-full);
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      background-color: #ffffff;
+      color: var(--color-primary);
+    }
+
+    .nav-link.active {
+      background-color: var(--color-primary);
+      color: #ffffff;
+      border-color: var(--color-primary);
+      box-shadow: 0 3px 10px rgba(10, 77, 60, 0.25);
+    }
+
+    /* Views */
+    .app-view {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    .app-view.active-view {
+      display: block;
+      opacity: 1;
+    }
+
+    /* AI Scanning Effect */
+    .ai-scanner-box {
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid #059669;
+      margin-bottom: 1.5rem;
+    }
+
+    .ai-scan-laser {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #10b981;
+      box-shadow: 0 0 14px #10b981, 0 0 24px #34d399;
+      animation: laser-sweep 2.2s infinite ease-in-out;
+    }
+
+    @keyframes laser-sweep {
+      0% { top: 0%; opacity: 0.9; }
+      50% { top: 96%; opacity: 1; }
+      100% { top: 0%; opacity: 0.9; }
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Leaflet Map Containers */
+    .city-map-card {
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .leaflet-map-canvas {
+      width: 100%;
+      height: 480px;
+      border-radius: var(--radius-lg);
+      z-index: 10;
+    }
+
+    .mini-location-map {
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      margin-top: 0.5rem;
+    }
+
+    /* Barcode Visual Box */
+    .barcode-display {
+      font-family: monospace;
+      letter-spacing: 0.2em;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #07382b;
+      background: #fdfbf7;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed #c5a059;
+      display: inline-block;
+      direction: ltr;
+    }
+
+    /* Cards & Grids */
+    .hero-section {
+      padding-block: 4rem 5rem;
+      background-color: var(--color-bg);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .hero-ambient-pattern {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image: 
+        radial-gradient(circle at 85% 15%, rgba(18, 99, 78, 0.07) 0%, transparent 45%),
+        linear-gradient(to right, rgba(230, 225, 216, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(230, 225, 216, 0.35) 1px, transparent 1px);
+      background-size: 100% 100%, 54px 54px, 54px 54px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .status-pill.submitted { background-color: #e0f2fe; color: #0369a1; }
+    .status-pill.under_review { background-color: #fef3c7; color: #92400e; }
+    .status-pill.in_progress { background-color: #fef3c7; color: #b45309; }
+    .status-pill.resolved { background-color: #dcfce7; color: #15803d; }
+    .status-pill.rejected { background-color: #fee2e2; color: #991b1b; }
+
+    /* Forms */
+    .form-group { margin-bottom: 1rem; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--color-text-main); }
+    .form-control {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--color-border);
+      background: #ffffff;
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+    .form-control:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(10, 77, 60, 0.12); }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 77, 60, 0.45);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 3000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition-normal);
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-box {
+      background-color: #ffffff;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 660px;
+      padding: 2rem;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 1.25rem;
+      left: 1.25rem;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+    }
+
+    /* Timeline */
+    .human-timeline { display: flex; flex-direction: column; margin-top: 1.5rem; position: relative; }
+    .human-timeline-step { display: flex; align-items: flex-start; gap: 1rem; position: relative; padding-bottom: 2rem; }
+    .human-timeline-step:last-child { padding-bottom: 0; }
+    .human-timeline-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      top: 32px;
+      right: 15px;
+      width: 2px;
+      bottom: 0;
+      background-color: var(--color-border);
+    }
+    .human-timeline-step.completed:not(:last-child)::before { background-color: var(--color-primary); }
+    .timeline-step-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 800;
+      background-color: var(--color-bg);
+      border: 2px solid var(--color-border);
+      color: var(--color-text-subtle);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .human-timeline-step.completed .timeline-step-badge { background-color: var(--color-primary); border-color: var(--color-primary); color: #ffffff; }
+    .human-timeline-step.active .timeline-step-badge { background-color: #ffffff; border-color: #d97706; color: #d97706; box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.2); }
+
+    /* Footer */
+    .footer {
+      background-color: #ffffff;
+      border-top: 1px solid var(--color-border);
+      padding-block: 2.5rem 1.5rem;
+      margin-top: auto;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       شريط التنقل العام المتكيف
+       ====================================================================== -->
+  <header class="navbar" id="appNavbar">
+    <div class="container navbar-inner">
+      
+      <!-- الشعار الرسمي -->
+      <a class="brand-logo" onclick="app.navigate('home')">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <path d="M12 7.2C10.4 7.2 9.2 8.4 9.2 10C9.2 12.1 12 14.8 12 14.8C12 14.8 14.8 12.1 14.8 10C14.8 8.4 13.6 7.2 12 7.2Z" fill="currentColor" fill-opacity="0.25"/>
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+
+      <!-- روابط التنقل -->
+      <nav class="nav-links" id="homeNavLinks">
+        <button type="button" class="nav-link active" onclick="app.navigate('home')">الرئيسية</button>
+        <button type="button" class="nav-link" onclick="app.navigate('submit-report')">📷 أبلغ بالكاميرا (AI)</button>
+        <button type="button" class="nav-link" onclick="app.navigate('city-map')">🗺️ خريطة البلاغات</button>
+        <button type="button" class="nav-link" onclick="app.navigate('dev-projects')">🏗️ مشاريع المدينة</button>
+        <button type="button" class="nav-link" onclick="app.navigate('my-reports')">بلاغاتي</button>
+      </nav>
+
+      <!-- أزرار الدخول -->
+      <div class="nav-actions">
+        <!-- دخول المواطن -->
+        <button type="button" class="btn btn-primary btn-sm" onclick="app.navigate('citizen-login')" style="border-radius: var(--radius-full);">
+          👤 دخول المواطن
+        </button>
+
+        <!-- دخول الموظفين بالرمز أو الباركود -->
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.navigate('gov-login')" style="border-radius: var(--radius-full); font-size: 12px; background: #fff; font-weight: 700;">
+          🏷️ دخول الموظفين (بالباركود والرمز)
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         VIEW 1: الصفحة الرئيسية (Landing View)
+         ====================================================================== -->
+    <div class="app-view active-view" id="view-home">
+      
+      <section class="hero-section">
+        <div class="hero-ambient-pattern"></div>
+        <div class="container hero-grid">
+          
+          <div class="hero-content">
+            <div style="display:inline-flex; align-items:center; gap:8px; padding:4px 14px; background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-full); margin-bottom:1.25rem;">
+              <span style="width:8px; height:8px; background:#10b981; border-radius:50%;"></span>
+              <span style="font-size:13px; font-weight:800; color:var(--color-primary);">الذكاء الاصطناعي وتحديد المواقع GPS</span>
+            </div>
+
+            <h1 style="font-size: clamp(2.2rem, 3.8vw, 3.4rem); font-weight: 800; color: var(--color-primary); line-height: 1.25; margin-bottom: 1.25rem;">
+              صوتك يساهم في تطوير مدينتك
+            </h1>
+
+            <p style="font-size: 1.15rem; color: var(--color-text-muted); line-height: 1.7; margin-bottom: 2rem;">
+              التقط صورة المشكلة بكاميرا هاتفك؛ وسيقوم الذكاء الاصطناعي بتصنيف نوع الخلل وتحديد موقعه الجغرافي وتوجيهه آلياً للبلدية.
+            </p>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+              <button type="button" class="btn btn-primary btn-lg" onclick="app.navigate('submit-report')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span>التقط صورة وأبلغ الآن (AI)</span>
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-lg" onclick="app.navigate('city-map')">
+                <span>🗺️ استكشف خريطة المدينة</span>
+              </button>
+            </div>
+
+            <div style="display: flex; gap: 2rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+              <div>
+                <strong style="color:var(--color-primary); font-size:1.1rem; display:block;">تلقائي 100%</strong>
+                <span style="font-size:12px; color:var(--color-text-subtle);">تصنيف الصور بالذكاء الاصطناعي</span>
+              </div>
+              <div>
+                <strong style="color:var(--color-primary); font-size:1.1rem; display:block;">GPS تفاعلي</strong>
+                <span style="font-size:12px; color:var(--color-text-subtle);">ربط البلاغ بالخريطة الحضرية</span>
+              </div>
+              <div>
+                <strong style="color:var(--color-primary); font-size:1.1rem; display:block;">باركود وظيفي</strong>
+                <span style="font-size:12px; color:var(--color-text-subtle);">تصنيف وتفويض رسمي للموظف</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Visual: AI Live Scan Simulation Card -->
+          <div class="hero-visual">
+            <div class="ai-scanner-box">
+              <div class="ai-scan-laser"></div>
+              
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <span class="ai-badge">⚡ فحص الرؤية الحاسوبية النشط</span>
+                <span style="font-family:monospace; font-size:11px; color:#34d399;">AI_MODEL_V1.0</span>
+              </div>
+
+              <!-- Camera View Simulator -->
+              <div style="position:relative; background:#1e293b; border-radius:8px; overflow:hidden; border:1px solid #334155; margin-bottom:1rem;">
+                <svg width="100%" height="180" viewBox="0 0 400 180" fill="none">
+                  <rect width="400" height="180" fill="#1e293b"/>
+                  <!-- Road with Pothole -->
+                  <path d="M60 140 Q 200 170 340 130 Q 300 190 80 180 Z" fill="#0f172a"/>
+                  <rect x="80" y="80" width="240" height="80" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <text x="90" y="72" fill="#10b981" font-size="11" font-family="sans-serif">OBJECT: Road Damage (Pothole)</text>
+                  <text x="270" y="72" fill="#34d399" font-size="11" font-family="sans-serif">96.4% CONF</text>
+                </svg>
+                <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.7); padding:3px 8px; border-radius:4px; font-size:10px; color:#fff;">
+                  📍 حي الروضة (24.7145, 46.6780)
+                </div>
+              </div>
+
+              <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:6px; font-size:12px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span style="color:#94a3b8;">التصنيف المكتشف:</span>
+                  <strong style="color:#34d399;">أضرار الطرق والشوارع</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:#94a3b8;">الجهة المسؤولة:</span>
+                  <strong style="color:#f8fafc;">قسم صيانة الطرق والجسور</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 6 Categories Defined in Document Section 5 -->
+      <section class="section" style="padding-block: 3.5rem;">
+        <div class="container">
+          <div style="text-align: center; margin-bottom: 2.5rem;">
+            <span class="ai-badge" style="margin-bottom: 0.5rem;">التصنيفات المعتمدة بالنظام</span>
+            <h2 style="font-size: 1.875rem; color: var(--color-primary); margin-bottom: 0.5rem;">
+              تصنيفات الذكاء الاصطناعي للبلاغات الحضرية
+            </h2>
+            <p style="font-size: 1rem; color: var(--color-text-muted);">
+              يقوم نموذج الرؤية الحاسوبية بتحليل الصورة الملتقطة وتوجيهها فوراً للقسم المسؤول:
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem;">
+            
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem;">
+              <div style="font-size: 28px; margin-bottom: 6px;">🛣️</div>
+              <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 4px;">1. أضرار الطرق (Road Damage)</h3>
+              <p style="font-size: 12px; color: var(--color-text-muted);">حفر الإسفلت، التشققات، الهبوط الأرضي، وتلف الأرصفة واللوحات.</p>
+              <span style="font-size: 11px; color: #0a4d3c; font-weight: 700; display:block; margin-top:6px;">الجهة: قسم صيانة الطرق والجسور</span>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem;">
+              <div style="font-size: 28px; margin-bottom: 6px;">💡</div>
+              <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 4px;">2. إنارة الشوارع (Street Lighting)</h3>
+              <p style="font-size: 12px; color: var(--color-text-muted);">أعمدة الإنارة المطفأة، الكابلات المكشوفة، وفوانيس الشوارع المعطلة.</p>
+              <span style="font-size: 11px; color: #d97706; font-weight: 700; display:block; margin-top:6px;">الجهة: قسم الإنارة والكهرباء</span>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem;">
+              <div style="font-size: 28px; margin-bottom: 6px;">💧</div>
+              <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 4px;">3. تسربات المياه (Water Leakage)</h3>
+              <p style="font-size: 12px; color: var(--color-text-muted);">كسور أنابيب المياه، تجمعات مياه الأمطار، وفيضان شبكات الصرف.</p>
+              <span style="font-size: 11px; color: #0284c7; font-weight: 700; display:block; margin-top:6px;">الجهة: قسم شبكات المياه والصرف الصحي</span>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem;">
+              <div style="font-size: 28px; margin-bottom: 6px;">🧹</div>
+              <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 4px;">4. النفايات والنظافة (Garbage)</h3>
+              <p style="font-size: 12px; color: var(--color-text-muted);">تراكم النفايات، مخلفات البناء والهدم، ونظافة الساحات العامة.</p>
+              <span style="font-size: 11px; color: #16a34a; font-weight: 700; display:block; margin-top:6px;">الجهة: قسم النظافة وإدارة النفايات</span>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem;">
+              <div style="font-size: 28px; margin-bottom: 6px;">🌳</div>
+              <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 4px;">5. أضرار الحدائق (Parks Damage)</h3>
+              <p style="font-size: 12px; color: var(--color-text-muted);">تلف ألعاب الأطفال، ري المسطحات الخضراء، وتكسر مقاعد المتنزهات.</p>
+              <span style="font-size: 11px; color: #059669; font-weight: 700; display:block; margin-top:6px;">الجهة: قسم الحدائق والتشجير</span>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem;">
+              <div style="font-size: 28px; margin-bottom: 6px;">🏫</div>
+              <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 4px;">6. الخدمات المدرسية (Education)</h3>
+              <p style="font-size: 12px; color: var(--color-text-muted);">ملاحظات السلامة المرورية والبيئية حول بوابات ومحيط المدارس.</p>
+              <span style="font-size: 11px; color: #7c3aed; font-weight: 700; display:block; margin-top:6px;">الجهة: قسم البيئة والسلامة المدرسية</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ======================================================================
+         VIEW 2: تقديم البلاغ (Camera Capture + AI Auto Classification + GPS Map)
+         ====================================================================== -->
+    <div class="app-view" id="view-submit-report">
+      <div class="container" style="max-width: 760px; padding-block: 2.5rem;">
+        
+        <div style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:2rem; box-shadow:var(--shadow-md);">
+          
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <span class="ai-badge" style="margin-bottom: 6px;">📷 التقاط الكاميرا + التحليل الآلي للذكاء الاصطناعي</span>
+            <h1 style="font-size: 1.875rem; color: var(--color-primary); margin-bottom: 0.25rem;">تقديم بلاغ جديد</h1>
+            <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+              التقط صورة المشكلة بكاميرا الجهاز؛ وسيتعرف النظام آلياً على نوع الخلل والقسم المسؤول.
+            </p>
+          </div>
+
+          <form id="formAiReport" onsubmit="app.submitAiReport(event)">
+            
+            <!-- 1. الكاميرا المباشرة (إلزامية - Mandatory Device Camera) -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label class="form-label" style="font-size: 15px; color: var(--color-primary);">
+                1. التقاط صورة المشكلة بكاميرا الجهاز <span style="color:#dc2626; font-size:12px;">(إلزامي بموجب النظام)</span>
+              </label>
+
+              <!-- منطقة الكاميرا التفاعلية -->
+              <div id="cameraCaptureZone" style="border: 2px dashed #059669; border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; background: #f0fdf4; cursor: pointer;" onclick="document.getElementById('cameraFileInput').click()">
+                <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none;" onchange="app.processCameraCapture(event)">
+                <div style="font-size: 36px; margin-bottom: 6px;">📷</div>
+                <strong style="color: #065f46; font-size: 15px; display:block;">فتح كاميرا الهاتف والتقاط صورة المشكلة</strong>
+                <span style="font-size: 12px; color: #047857;">يجب التقاط الصورة مباشرة من موقع الخلل لتفعيل التحليل الآلي</span>
+              </div>
+
+              <!-- بطاقة نتيجة المسح الذكي بالذكاء الاصطناعي (تظهر فور التقاط الصورة) -->
+              <div id="aiAnalysisResultCard" style="display: none; margin-top: 1rem;" class="ai-scanner-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                  <span class="ai-badge">✓ تم التحليل والتعرف التلقائي</span>
+                  <span style="font-family:monospace; font-size:12px; color:#34d399;" id="aiConfidenceText">96.8% Confidence</span>
+                </div>
+
+                <div style="display: flex; gap: 1rem; align-items: center; background: rgba(255,255,255,0.06); padding: 10px; border-radius: 8px;">
+                  <img id="capturedPhotoPreview" src="" style="width: 90px; height: 75px; object-fit: cover; border-radius: 6px; border: 1px solid #10b981;" alt="الصورة الملتقطة">
+                  <div>
+                    <div style="font-size: 11px; color: #94a3b8;">نوع المشكلة المكتشف آلياً:</div>
+                    <strong style="font-size: 16px; color: #34d399;" id="aiDetectedCatText">أضرار الطرق والشوارع</strong>
+                    <div style="font-size: 12px; color: #e2e8f0; margin-top: 2px;">
+                      الجهة المسؤولة: <span id="aiDirectedDeptText" style="color: #fbbf24; font-weight:700;">قسم صيانة الطرق والجسور</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. الموقع الجغرافي وخريطة Leaflet (Automatic GPS + OpenStreetMap) -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label class="form-label" style="margin-bottom:0;">2. الموقع الجغرافي للبلاغ (GPS الحقيقي & خريطة Leaflet)</label>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshGps" onclick="app.refreshGpsLocation()" style="font-size:11px; padding:3px 10px; border-radius:var(--radius-full);">
+                  📍 تحديد موقعي الفعلي بالـ GPS
+                </button>
+              </div>
+
+              <!-- الخريطة المصغرة للبلاغ -->
+              <div id="reportMiniMap" class="mini-location-map"></div>
+              
+              <div style="margin-top: 6px; display: grid; grid-template-columns: 1fr auto; gap: 8px;">
+                <input type="text" id="reportLocationAddress" class="form-control" placeholder="جاري رصد إحداثيات GPS الحقيقية من جهازك..." readonly style="background:#f8faf9; font-size:13px;">
+                <span id="allInOneGpsCoords" style="font-size: 11px; font-family: monospace; color: var(--color-text-subtle); align-self: center;">في انتظار GPS...</span>
+              </div>
+              <div id="gpsAlertBox" style="display:none; margin-top: 6px; padding: 8px 12px; border-radius: 6px; font-size: 11px;"></div>
+            </div>
+
+            <!-- 3. وصف المشكلة (اختياري بحسب الوثيقة) -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label class="form-label" for="reportUserDesc">3. وصف إضافي من المواطن (اختياري)</label>
+              <textarea id="reportUserDesc" class="form-control" rows="3" placeholder="يمكنك كتابة أي ملاحظة أو علامة مميزة للموقع لمساعدة فرقة الصيانة..."></textarea>
+            </div>
+
+            <!-- 4. صورة إضافية (اختياري - Additional Photo) -->
+            <div class="form-group" style="margin-bottom: 2rem;">
+              <label class="form-label">4. صورة إضافية بزاوية أخرى (اختياري)</label>
+              <input type="file" id="additionalPhotoInput" accept="image/*" class="form-control" style="font-size: 12px;">
+            </div>
+
+            <!-- زر الإرسال -->
+            <button type="submit" id="btnSubmitReportFinal" class="btn btn-primary btn-lg" style="width: 100%; border-radius: var(--radius-md);" disabled>
+              التقط الصورة أولاً لإرسال البلاغ
+            </button>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 3: شاشة نجاح إرسال البلاغ
+         ====================================================================== -->
+    <div class="app-view" id="view-report-success">
+      <div class="container" style="max-width: 580px; padding-block: 3.5rem;">
+        
+        <div style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:3rem 2rem; text-align:center; box-shadow:var(--shadow-lg);">
+          <div style="width:72px; height:72px; border-radius:50%; background:var(--color-primary-surface); color:var(--color-primary); border:2px solid var(--color-primary); display:flex; align-items:center; justify-content:center; font-size:32px; margin-inline:auto; margin-bottom:1.5rem;">
+            ✓
+          </div>
+
+          <h1 style="font-size: 2rem; color: var(--color-primary); margin-bottom: 0.5rem;">تم إرسال بلاغك بنجاح</h1>
+          <p style="font-size: 1rem; color: var(--color-text-muted); margin-bottom: 1.5rem;">
+            تم تصنيف البلاغ وتوجيهه آلياً عبر الذكاء الاصطناعي إلى القسم المختص بالبلدية.
+          </p>
+
+          <div style="background:var(--color-bg); border:2px dashed var(--color-border); border-radius:var(--radius-lg); padding:1.25rem; margin-bottom:1.5rem;">
+            <div style="font-size: 12px; color: var(--color-text-subtle); margin-bottom: 4px;">الرقم المرجعي الموحد للبلاغ</div>
+            <div style="font-family:monospace; font-size:2rem; font-weight:800; color:var(--color-primary); direction:ltr;" id="successReportIdText">
+              SCE-2026-00421
+            </div>
+          </div>
+
+          <p style="font-size: 0.875rem; font-weight: 700; color: var(--color-accent-dark); margin-bottom: 2rem;">
+            📌 احتفظ برقم البلاغ لمتابعة حالته على الخريطة وسجل البلاغات.
+          </p>
+
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            <button type="button" class="btn btn-primary btn-lg" onclick="app.viewActiveReportDetails()">
+              متابعة حالة هذا البلاغ الآن
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="app.navigate('city-map')">
+              عرض البلاغ على خريطة المدينة 🗺️
+            </button>
+            <button type="button" class="btn btn-sm" onclick="app.navigate('my-reports')" style="color:var(--color-text-muted);">
+              الانتقال إلى قائمة بلاغاتي
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 4: خريطة المدينة التفاعلية (Leaflet & OpenStreetMap)
+         ====================================================================== -->
+    <div class="app-view" id="view-city-map">
+      <div class="container" style="padding-block: 2rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span class="ai-badge" style="margin-bottom: 4px;">🗺️ نظم المعلومات الجغرافية الحضرية (GIS)</span>
+            <h1 style="font-size: 1.75rem; color: var(--color-primary); margin: 0;">
+              خريطة البلاغات الحضرية التفاعلية
+            </h1>
+            <p style="font-size: 13px; color: var(--color-text-muted); margin: 0;">
+              توزيع جغرافي مباشر لجميع البلاغات وحالاتها عبر OpenStreetMap وLeaflet.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.filterMap('all')">كافة البلاغات</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.filterMap('road_damage')">🛣️ الطرق</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.filterMap('street_lighting')">💡 الإنارة</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.filterMap('water_leakage')">💧 المياه</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.filterMap('garbage')">🧹 النظافة</button>
+          </div>
+        </div>
+
+        <div class="city-map-card">
+          <div id="interactiveCityMapEl" class="leaflet-map-canvas"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 5: مشاريع تطوير المدينة (Section 9: Development Projects)
+         ====================================================================== -->
+    <div class="app-view" id="view-dev-projects">
+      <div class="container" style="padding-block: 2rem;">
+        
+        <div style="margin-bottom: 1.5rem;">
+          <span class="ai-badge" style="margin-bottom: 4px;">🏗️ الشفافية ومتابعة الإنجاز البلدي</span>
+          <h1 style="font-size: 1.75rem; color: var(--color-primary); margin: 0;">
+            مشاريع تطوير وتنمية المدينة
+          </h1>
+          <p style="font-size: 13px; color: var(--color-text-muted); margin: 0;">
+            توثيق رسمي للمشاريع الحضرية ومراحل إنجازها وصور ما قبل وأثناء التنفيذ.
+          </p>
+        </div>
+
+        <div id="devProjectsContainer" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem;">
+          <!-- Rendered via JS -->
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 6: تسجيل دخول الموظفين (Official Barcode / Activation Code Auth)
+         ====================================================================== -->
+    <div class="app-view" id="view-gov-login">
+      <div style="min-height: calc(100vh - 76px); display:flex; align-items:center; justify-content:center; padding:2rem 1rem; background:radial-gradient(circle at 50% 20%, #0d382b 0%, #05261d 100%);">
+        <div style="background:#fff; border-radius:var(--radius-xl); padding:2.5rem 2rem; width:100%; max-width:520px; box-shadow:0 20px 40px rgba(0,0,0,0.35); border:1px solid rgba(197, 160, 89, 0.4);">
+          
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="display:inline-block; padding:4px 14px; border-radius:var(--radius-full); background:#f7f3ea; color:#9e7b36; font-size:12px; font-weight:800; margin-bottom:0.5rem; border:1px solid rgba(197, 160, 89, 0.4);">
+              🛡️ البوابة البلدية الرسمية للموظفين
+            </div>
+            <h2 style="font-size: 1.6rem; color: #0a4d3c; margin-bottom: 4px;">دخول وتصنيف الموظف المعتمد</h2>
+            <p style="font-size: 12px; color: var(--color-text-muted);">
+              أدخل الرمز التفعيلي الرسمي أو رقم الباركود الوظيفي لتحديد صلاحياتك وقسمك آلياً.
+            </p>
+          </div>
+
+          <form id="formGovBarcodeLogin" onsubmit="app.handleBarcodeLogin(event)">
+            <div class="form-group">
+              <label class="form-label">الرمز التفعيلي الرسمي أو الباركود الوظيفي</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="govBarcodeOrCodeInput" class="form-control" placeholder="مثال: EMP-MUN-9901 أو EMP-ROADS-4420" required dir="ltr" style="font-family:monospace; font-weight:700;">
+                <button type="button" class="btn btn-secondary" onclick="app.simulateBarcodeScan()" style="white-space:nowrap; font-size:12px;">
+                  📷 مسح
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: var(--radius-md); margin-top: 0.5rem; background:#0a4d3c;">
+              تحقق من الباركود ودخول المنظومة
+            </button>
+          </form>
+
+          <!-- تنبيه الأمان المعتمد بالوثيقة -->
+          <div style="background:#fef2f2; border:1px solid #fee2e2; border-radius:var(--radius-md); padding:0.75rem; font-size:11px; color:#991b1b; margin-top:1rem; line-height:1.5;">
+            🔒 الرموز التفعيلية والباركود مرتبطة رسمياً بكل موظف وتحدد دوره وقسمه آلياً بدون إمكانية التعديل الذاتي.
+          </div>
+
+          <!-- أزرار التجربة السريعة للباركود المعتمد -->
+          <div style="margin-top: 1.5rem; border-top: 1px solid var(--color-border-subtle); padding-top: 1rem;">
+            <div style="font-size: 11px; font-weight: 800; color: var(--color-primary); text-align: center; margin-bottom: 8px;">
+              ⚡ تجربة بطاقات الباركود المعتمدة (اضغط للتصنيف التلقائي):
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickBarcode('EMP-MUN-9901')" style="font-size: 11px; padding: 5px;">
+                🏛️ مدير البلدية العام
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickBarcode('EMP-ROADS-4420')" style="font-size: 11px; padding: 5px;">
+                🛣️ مدير قسم الطرق
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickBarcode('EMP-LIGHT-3310')" style="font-size: 11px; padding: 5px;">
+                💡 مشرف قسم الإنارة
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="app.quickBarcode('EMP-SYS-0010')" style="font-size: 11px; padding: 5px;">
+                👑 مدير النظام
+              </button>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 1rem;">
+            <a href="javascript:void(0)" onclick="app.navigate('home')" style="font-size: 12px; color: var(--color-text-subtle);">← العودة للرئيسية</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 7: لوحة تحكم العمليات الحكومية (Government Operations)
+         ====================================================================== -->
+    <div class="app-view" id="view-gov-dashboard">
+      
+      <!-- شريط الموظف المعتمد والباركود -->
+      <div style="background:#0a4d3c; color:#fff; padding:12px 0; border-bottom:2px solid #c5a059;">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 32px;" id="govUserAvatar">👨‍💼</div>
+            <div>
+              <div style="font-size: 16px; font-weight: 800;" id="govStaffName">الموظف</div>
+              <div style="font-size: 12px; color: #c5a059;" id="govStaffDept">القسم</div>
+            </div>
+            <span class="status-pill" style="background:#c5a059; color:#07382b; font-size:11px;" id="govStaffRole">الدور</span>
+            <span style="font-family:monospace; font-size:11px; background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:4px; direction:ltr;" id="govStaffBarcodeBadge">EMP-MUN-9901</span>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.logoutGov()" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3); border-radius:var(--radius-full);">
+            خروج
+          </button>
+        </div>
+      </div>
+
+      <div class="container" style="padding-block: 1.5rem;">
+        
+        <!-- التبويبات -->
+        <div style="display:flex; gap:0.5rem; margin-bottom:1rem; border-bottom:2px solid var(--color-border); padding-bottom:2px;">
+          <button type="button" class="btn btn-sm active" id="tabGovReportsBtn" onclick="app.switchGovTab('reports')">📋 البلاغات الميدانية</button>
+          <button type="button" class="btn btn-sm" id="tabGovMapBtn" onclick="app.switchGovTab('map')">🗺️ خريطة العمليات</button>
+          <button type="button" class="btn btn-sm" id="tabGovProjectsBtn" onclick="app.switchGovTab('projects')">🏗️ مشاريع المدينة</button>
+        </div>
+
+        <!-- تبويب جدول البلاغات -->
+        <div id="govTabReports" style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h3 style="font-size: 1.1rem; color: var(--color-primary); margin:0;">قائمة البلاغات الموجهة لقسمك</h3>
+            <span style="font-size: 12px; color: var(--color-text-subtle);">تحديث فوري مباشر</span>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="gov-table" style="width:100%; border-collapse:collapse; text-align:right; font-size:13px;">
+              <thead>
+                <tr style="background:#f8faf9; border-bottom:2px solid var(--color-border);">
+                  <th style="padding:10px;">رقم البلاغ</th>
+                  <th style="padding:10px;">الصورة</th>
+                  <th style="padding:10px;">التصنيف بالذكاء الاصطناعي</th>
+                  <th style="padding:10px;">الموقع</th>
+                  <th style="padding:10px;">الحالة</th>
+                  <th style="padding:10px;">الإجراء</th>
+                </tr>
+              </thead>
+              <tbody id="govReportsTableBody">
+                <!-- JS Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- تبويب الخريطة الميدانية الحكومية -->
+        <div id="govTabMap" style="display:none; background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:1rem;">
+          <div id="govOperationsMapEl" style="width:100%; height:450px; border-radius:12px;"></div>
+        </div>
+
+        <!-- تبويب المشاريع الحضرية -->
+        <div id="govTabProjects" style="display:none; background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:1.5rem;">
+          <div id="govProjectsListGrid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem;">
+            <!-- JS Populated -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 8: صفحة بلاغاتي للمواطن
+         ====================================================================== -->
+    <div class="app-view" id="view-my-reports">
+      <div class="container" style="max-width: 820px; padding-block: 2.5rem;">
+        
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem;">
+          <div>
+            <span class="ai-badge" style="margin-bottom: 4px;">سجل البلاغات</span>
+            <h1 style="font-size: 1.75rem; color: var(--color-primary); margin: 0;">بلاغاتي السابقة</h1>
+            <p style="font-size: 13px; color: var(--color-text-muted); margin: 0;">تابع ما حدث لبلاغاتك بعد التحليل الآلي.</p>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm" onclick="app.navigate('submit-report')" style="border-radius: var(--radius-full);">
+            + بلاغ جديد بالكاميرا
+          </button>
+        </div>
+
+        <div id="myReportsCardsContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+          <!-- JS Populated -->
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 9: تفاصيل البلاغ ومراحل المعالجة الـ 5
+         ====================================================================== -->
+    <div class="app-view" id="view-report-details">
+      <div class="container" style="max-width: 760px; padding-block: 2rem;">
+        
+        <div style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:1.5rem; margin-bottom:1.5rem; box-shadow:var(--shadow-sm);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <span style="font-family:monospace; font-size:12px; font-weight:800; color:var(--color-primary); background:var(--color-primary-surface); padding:2px 8px; border-radius:4px; direction:ltr;" id="detReportId">
+                SCE-2026-00421
+              </span>
+              <h1 style="font-size: 1.5rem; color: var(--color-primary); margin-top: 6px; margin-bottom: 4px;" id="detReportTitle">
+                عنوان البلاغ
+              </h1>
+              <div style="font-size: 12px; color: var(--color-text-subtle);">
+                📍 <span id="detReportLocation">-</span> • 📅 <span id="detReportDate">-</span>
+              </div>
+            </div>
+            <span class="status-pill submitted" id="detStatusBadge">الحالة</span>
+          </div>
+
+          <!-- تفاصيل الذكاء الاصطناعي والصورة -->
+          <div style="display: flex; gap: 1rem; background: var(--color-surface-warm); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); margin-bottom: 1rem;">
+            <img id="detPhotoImg" src="" style="width: 120px; height: 90px; object-fit: cover; border-radius: 6px;" alt="صورة البلاغ">
+            <div>
+              <span class="ai-badge" style="font-size: 10px; padding: 2px 8px;" id="detAiConfidence">AI: 96.2%</span>
+              <div style="font-size: 13px; font-weight: 700; color: var(--color-primary); margin-top: 4px;" id="detAiCat">-</div>
+              <div style="font-size: 12px; color: var(--color-text-muted);" id="detAiDept">-</div>
+              <p style="font-size: 12px; color: var(--color-text-main); margin-top: 6px; margin-bottom: 0;" id="detDesc">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Stage Human Timeline (ماذا حدث لبلاغك؟) -->
+        <div style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:2rem; box-shadow:var(--shadow-md);">
+          <div style="border-bottom:1px solid var(--color-border-subtle); padding-bottom:0.75rem; margin-bottom:1.5rem;">
+            <h2 style="font-size: 1.25rem; color: var(--color-primary); margin:0;">
+              مسار معالجة البلاغ (ماذا حدث لبلاغك؟)
+            </h2>
+          </div>
+
+          <div class="human-timeline" id="detTimelineContainer">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.navigate('my-reports')" style="border-radius: var(--radius-full);">
+            ← العودة لقائمة البلاغات
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 10: تسجيل دخول المواطن
+         ====================================================================== -->
+    <div class="app-view" id="view-citizen-login">
+      <div style="min-height: calc(100vh - 76px); display:flex; align-items:center; justify-content:center; padding:2rem 1rem;">
+        <div style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); padding:2rem; width:100%; max-width:440px; box-shadow:var(--shadow-lg);">
+          
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <span class="ai-badge" style="margin-bottom: 6px;">بوابة المواطن</span>
+            <h2 style="font-size: 1.6rem; color: var(--color-primary); margin-bottom: 4px;">تسجيل دخول المواطن</h2>
+            <p style="font-size: 13px; color: var(--color-text-muted);">أدخل رقم هاتفك للوصول السريع إلى بلاغاتك</p>
+          </div>
+
+          <form onsubmit="app.handleCitizenLogin(event)">
+            <div class="form-group">
+              <label class="form-label">رقم الهاتف</label>
+              <input type="tel" id="citizenLoginPhoneInput" class="form-control" placeholder="0501234567" required dir="ltr" value="0501234567">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: var(--radius-md); margin-top: 0.5rem;">
+              دخول البوابة
+            </button>
+          </form>
+
+          <div style="text-align: center; margin-top: 1rem;">
+            <a href="javascript:void(0)" onclick="app.navigate('home')" style="font-size: 12px; color: var(--color-text-subtle);">← العودة للرئيسية</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       MODAL: فحص وتحديث البلاغ للموظف المعتمد مع إرفاق صورة إنجاز اختيارية
+       ====================================================================== -->
+  <div class="modal-overlay" id="govInspectModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" onclick="app.closeModal('govInspectModal')">✕</button>
+      
+      <div style="margin-bottom: 1rem;">
+        <span class="status-pill in_progress" id="inspModalStatusBadge">الحالة</span>
+        <h3 id="inspModalTitle" style="margin-top: 6px; font-size: 1.25rem;">عنوان البلاغ</h3>
+        <div style="font-size: 12px; color: var(--color-text-subtle);" id="inspModalLocation">الموقع</div>
+      </div>
+
+      <div style="display:flex; gap:1rem; background:var(--color-surface-warm); padding:0.75rem; border-radius:8px; border:1px solid var(--color-border); margin-bottom:1rem;">
+        <img id="inspModalImg" src="" style="width: 110px; height: 80px; object-fit: cover; border-radius: 6px;" alt="صورة البلاغ">
+        <div>
+          <div style="font-size: 11px; color: var(--color-text-subtle);">تصنيف الذكاء الاصطناعي:</div>
+          <strong id="inspModalAiCat" style="color: var(--color-primary); font-size: 14px;">-</strong>
+          <p id="inspModalDesc" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px; margin-bottom: 0;">-</p>
+        </div>
+      </div>
+
+      <!-- تحديث الحالة وإرفاق صورة إنجاز اختياري -->
+      <div style="background: #ffffff; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem;">
+        <h4 style="font-size: 13px; color: var(--color-primary); margin-bottom: 8px;">تحديث مرحلة المعالجة الميدانية:</h4>
+        
+        <form onsubmit="app.handleGovUpdateReport(event)">
+          <input type="hidden" id="inspModalReportId">
+
+          <div class="form-group">
+            <label class="form-label" style="font-size:12px;">المرحلة الحالية للبلاغ:</label>
+            <select id="inspModalStatusSelect" class="form-control" style="font-size: 13px;">
+              <option value="submitted">1. تم إرسال البلاغ</option>
+              <option value="under_review">2. قيد المراجعة</option>
+              <option value="in_progress">3. قيد المعالجة الميدانية</option>
+              <option value="resolved">4. تمت معالجة المشكلة (إنجاز واكتمال)</option>
+              <option value="rejected">5. مرفوض مع ذكر السبب</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size:12px;">إرفاق صورة بعد إكمال المعالجة (اختياري بحسب الطلب):</label>
+            <input type="file" id="inspCompletionPhotoInput" accept="image/*" class="form-control" style="font-size:12px;">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size:12px;">ملاحظة الفرقة الميدانية أو سبب الرفض:</label>
+            <input type="text" id="inspModalNoteInput" class="form-control" placeholder="اكتب الملاحظة الفنية أو تقرير الإنجاز..." style="font-size: 12px;">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+            حفظ التحديث وعكسه فوراً على الخريطة وبوابة المواطن
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div style="font-size: 12px; color: var(--color-text-subtle);">
+        جميع الحقوق محفوظة © 2026 <strong>Smart City Eye (عين المدينة الذكية)</strong>
+      </div>
+      <div style="font-size: 12px; font-weight:700; color:var(--color-primary); background:var(--color-primary-surface); padding:4px 12px; border-radius:var(--radius-full); border:1px solid rgba(10, 77, 60, 0.15);">
+        🎓 مشروع تخرج جامعي لنظم المعلومات الحضرية الذكية (V1.0)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       JAVASCRIPT APP CONTROLLER (Leaflet GIS, AI Vision, Barcode Auth)
+       ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Data Store
+      const DEFAULT_REPORTS = [
+        {
+          id: 'SCE-2026-00421',
+          categoryKey: 'road_damage',
+          category: 'أضرار الطرق والشوارع',
+          title: 'هبوط إسفلتي عميق أمام مجمع المدارس',
+          description: 'تصدع وهبوط حاد في طبقة الإسفلت يتسبب في عرقلة السير.',
+          location: 'حي الروضة - شارع الملك فيصل',
+          lat: 24.7145,
+          lng: 46.6780,
+          citizenName: 'أحمد بن عبد الله',
+          citizenPhone: '0501234567',
+          date: '2026-11-28',
+          status: 'in_progress',
+          statusArabic: 'قيد المعالجة الميدانية',
+          department: 'قسم صيانة الطرق والجسور',
+          aiConfidence: '96.2%',
+          photo: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="%23374151"/><path d="M120 140 Q 200 190 280 130 Q 240 210 140 180 Z" fill="%23111827"/><text x="50%" y="45%" fill="%23f3f4f6" text-anchor="middle" font-family="sans-serif" font-size="16">صورة الكاميرا المباشرة: هبوط إسفلتي</text><rect x="100" y="110" width="200" height="100" fill="none" stroke="%2310b981" stroke-width="2" stroke-dasharray="4 4"/><text x="105" y="105" fill="%2310b981" font-size="12" font-family="sans-serif">AI: Road Damage (96.2%)</text></svg>',
+          timeline: [
+            { step: 1, title: 'تم إرسال البلاغ', date: '2026-11-28 09:30 ص', note: 'تم التقاط الصورة بالكاميرا وتحليلها آلياً بنجاح وتوليد الرقم المرجعي.', done: true },
+            { step: 2, title: 'قيد المراجعة', date: '2026-11-28 10:15 ص', note: 'تم تأكيد التوجيه الآلي للفرقة الميدانية.', done: true },
+            { step: 3, title: 'قيد المعالجة', date: '2026-11-29 01:20 م', note: 'فرقة صيانة الطرق باشرت أعمال التسوية الإسفلتية بالموقع.', done: true, current: true },
+            { step: 4, title: 'تمت معالجة المشكلة', date: '', note: '', done: false }
+          ]
+        },
+        {
+          id: 'SCE-2026-00389',
+          categoryKey: 'street_lighting',
+          category: 'أعمدة وإنارة الشوارع',
+          title: 'أعمدة إنارة مطفأة في ممشى الحديقة الشمالية',
+          description: 'انقطاع كامل للإنارة في خمسة أعمدة متتالية.',
+          location: 'حي النخيل - ممشى الحديقة',
+          lat: 24.7310,
+          lng: 46.6630,
+          citizenName: 'خالد السعيد',
+          citizenPhone: '0559876543',
+          date: '2026-11-29',
+          status: 'under_review',
+          statusArabic: 'قيد المراجعة',
+          department: 'قسم الإنارة والشبكات الكهربائية',
+          aiConfidence: '98.5%',
+          photo: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="%231f2937"/><line x1="200" y1="240" x2="200" y2="70" stroke="%239ca3af" stroke-width="8"/><circle cx="200" cy="65" r="20" fill="%234b5563"/><rect x="160" y="40" width="80" height="180" fill="none" stroke="%23f59e0b" stroke-width="2" stroke-dasharray="4 4"/><text x="160" y="32" fill="%23f59e0b" font-size="12" font-family="sans-serif">AI: Street Lighting (98.5%)</text></svg>',
+          timeline: [
+            { step: 1, title: 'تم إرسال البلاغ', date: '2026-11-29 08:15 م', done: true },
+            { step: 2, title: 'قيد المراجعة', date: '2026-11-30 08:30 ص', done: true, current: true },
+            { step: 3, title: 'قيد المعالجة', date: '', done: false },
+            { step: 4, title: 'تمت معالجة المشكلة', date: '', done: false }
+          ]
+        },
+        {
+          id: 'SCE-2026-00312',
+          categoryKey: 'garbage',
+          category: 'النفايات والنظافة العامة',
+          title: 'تراكم مخلفات هدم وبناء في أرض فضاء',
+          description: 'إلقاء مخلفات خرسانية تعيق حركة المشاة.',
+          location: 'حي الياسمين - شارع الإمام مسلم',
+          lat: 24.7860,
+          lng: 46.6520,
+          citizenName: 'أحمد بن عبد الله',
+          citizenPhone: '0501234567',
+          date: '2026-11-26',
+          status: 'resolved',
+          statusArabic: 'تمت معالجة المشكلة',
+          department: 'قسم النظافة وإدارة النفايات',
+          aiConfidence: '94.0%',
+          photo: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="%234b5563"/><polygon points="80,220 200,120 320,220" fill="%239ca3af"/><text x="50%" y="85%" fill="%23f3f4f6" text-anchor="middle" font-family="sans-serif" font-size="15">مخلفات الهدم والبناء في الموقع</text></svg>',
+          timeline: [
+            { step: 1, title: 'تم إرسال البلاغ', date: '2026-11-26', done: true },
+            { step: 2, title: 'قيد المراجعة', date: '2026-11-26', done: true },
+            { step: 3, title: 'قيد المعالجة', date: '2026-11-27', done: true },
+            { step: 4, title: 'تمت معالجة المشكلة', date: '2026-11-27 02:00 م', note: 'تم تنظيف الموقع بالكامل وإرفاق صورة الإنجاز.', done: true, current: true }
+          ]
+        },
+        {
+          id: 'SCE-2026-00445',
+          categoryKey: 'water_leakage',
+          category: 'تسربات وشبكات المياه',
+          title: 'تدفق مياه من ماسورة رئيسية مكسورة',
+          description: 'تسرب مستمر للمياه في الشارع الرئيسي.',
+          location: 'حي السلام - طريق الملك عبد الله',
+          lat: 24.7230,
+          lng: 46.7430,
+          citizenName: 'سارة المنصور',
+          citizenPhone: '0543219876',
+          date: '2026-11-30',
+          status: 'submitted',
+          statusArabic: 'تم إرسال البلاغ',
+          department: 'قسم شبكات المياه والصرف الصحي',
+          aiConfidence: '99.1%',
+          photo: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="%230284c7"/><circle cx="200" cy="130" r="60" fill="%2338bdf8"/><text x="50%" y="85%" fill="%23ffffff" text-anchor="middle" font-family="sans-serif" font-size="16">صورة تدفق المياه المباشرة</text></svg>',
+          timeline: [
+            { step: 1, title: 'تم إرسال البلاغ', date: '2026-11-30 01:10 م', note: 'تم توثيق البلاغ وتوجيهه كحالة طارئة.', done: true, current: true },
+            { step: 2, title: 'قيد المراجعة', date: '', done: false },
+            { step: 3, title: 'قيد المعالجة', date: '', done: false },
+            { step: 4, title: 'تمت معالجة المشكلة', date: '', done: false }
+          ]
+        }
+      ];
+
+      const DEFAULT_STAFF = [
+        { barcode: 'EMP-MUN-9901', name: 'د. عبد الرحمن السالم', role: 'administrator', roleArabic: 'مدير البلدية العام (صلاحية كاملة)', department: 'الإدارة العامة للبلدية', avatar: '👨‍💼' },
+        { barcode: 'EMP-ROADS-4420', name: 'م. سعد المهيدب', role: 'department_manager', roleArabic: 'مدير قسم صيانة الطرق', department: 'قسم صيانة الطرق والجسور', avatar: '👷‍♂️' },
+        { barcode: 'EMP-LIGHT-3310', name: 'فهد الدوسري', role: 'employee', roleArabic: 'مشرف فرق معالجة الإنارة', department: 'قسم الإنارة والشبكات الكهربائية', avatar: '⚡' },
+        { barcode: 'EMP-WATER-5520', name: 'م. صالح العمري', role: 'employee', roleArabic: 'مهندس شبكات المياه الميداني', department: 'قسم شبكات المياه والصرف الصحي', avatar: '💧' },
+        { barcode: 'EMP-SYS-0010', name: 'م. إبراهيم الخالد', role: 'system_admin', roleArabic: 'مدير النظام وتقنية المعلومات', department: 'تقنية المعلومات والتحكم الذكي', avatar: '💻' }
+      ];
+
+      const DEFAULT_PROJECTS = [
+        {
+          id: 'PRJ-2026-01',
+          title: 'مشروع إعادة تأهيل وتطوير حديقة وممشى الروضة الذكي',
+          type: 'تطوير مساحات خضراء وبيئة حضرية',
+          department: 'قسم الحدائق والتشجير',
+          location: 'حي الروضة',
+          lat: 24.7190,
+          lng: 46.6850,
+          budget: '4,200,000 ريال',
+          progress: 75,
+          status: 'قيد التنفيذ الميداني',
+          beforePhoto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="%239ca3af"/><text x="50%" y="50%" fill="%23fff" text-anchor="middle" font-family="sans-serif">الموقع قبل البدء</text></svg>',
+          duringPhoto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="%236ee7b7"/><text x="50%" y="50%" fill="%23065f46" text-anchor="middle" font-family="sans-serif">الأعمال الجارية (75%)</text></svg>'
+        },
+        {
+          id: 'PRJ-2026-02',
+          title: 'مشروع سفلتة وتوسعة مسارات الشريان التجاري المركزي',
+          type: 'تطوير بنية تحتية وطرق',
+          department: 'قسم صيانة الطرق والجسور',
+          location: 'طريق الملك فيصل',
+          lat: 24.7110,
+          lng: 46.6710,
+          budget: '8,900,000 ريال',
+          progress: 45,
+          status: 'قيد التنفيذ الميداني',
+          beforePhoto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="%239ca3af"/><text x="50%" y="50%" fill="%23fff" text-anchor="middle" font-family="sans-serif">الشارع قبل المشروع</text></svg>',
+          duringPhoto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="%23fde047"/><text x="50%" y="50%" fill="%23854d0e" text-anchor="middle" font-family="sans-serif">أعمال السفلتة (45%)</text></svg>'
+        },
+        {
+          id: 'PRJ-2026-03',
+          title: 'مشروع إحلال أعمدة الإنارة بالطاقة الشمسية الذكية',
+          type: 'استدامة وترشيد طاقة',
+          department: 'قسم الإنارة والكهرباء',
+          location: 'طريق الأمير نايف وممشى النخيل',
+          lat: 24.7350,
+          lng: 46.6620,
+          budget: '2,650,000 ريال',
+          progress: 90,
+          status: 'مرحلة التشغيل التجريبي',
+          beforePhoto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="%239ca3af"/><text x="50%" y="50%" fill="%23fff" text-anchor="middle" font-family="sans-serif">الأعمدة السابقة</text></svg>',
+          duringPhoto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="%2393c5fd"/><text x="50%" y="50%" fill="%231e3a8a" text-anchor="middle" font-family="sans-serif">تركيب الفوانيس الذكية (90%)</text></svg>'
+        }
+      ];
+
+      // In-Memory Database Storage
+      const Store = {
+        getReports() {
+          const raw = localStorage.getItem('sce_v1_reports');
+          return raw ? JSON.parse(raw) : DEFAULT_REPORTS;
+        },
+        saveReports(list) {
+          localStorage.setItem('sce_v1_reports', JSON.stringify(list));
+        },
+        getStaff() {
+          const raw = localStorage.getItem('sce_v1_cur_staff');
+          return raw ? JSON.parse(raw) : DEFAULT_STAFF[0];
+        },
+        setStaff(s) {
+          localStorage.setItem('sce_v1_cur_staff', JSON.stringify(s));
+        },
+        getProjects() {
+          return DEFAULT_PROJECTS;
+        }
+      };
+
+      // App Controller
+      window.app = {
+        activeReportId: 'SCE-2026-00421',
+        currentCapturedPhoto: null,
+        detectedAiResult: null,
+        leafletCityMap: null,
+        reportMiniMap: null,
+        reportMiniMarker: null,
+        currentGpsCoords: { lat: 24.7136, lng: 46.6753, isReal: false },
+        govOpsMap: null,
+        cityMarkers: [],
+
+        navigate(viewId) {
+          document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
+          const target = document.getElementById(`view-${viewId}`);
+          if (target) {
+            target.classList.add('active-view');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+
+          if (viewId === 'city-map') {
+            setTimeout(() => this.initCityMap(), 150);
+          }
+          if (viewId === 'submit-report') {
+            setTimeout(() => this.initMiniReportMap(), 150);
+          }
+          if (viewId === 'dev-projects') {
+            this.renderDevProjects();
+          }
+          if (viewId === 'my-reports') {
+            this.renderMyReports();
+          }
+          if (viewId === 'gov-dashboard') {
+            this.renderGovDashboard();
+          }
+        },
+
+        openModal(id) {
+          const m = document.getElementById(id);
+          if (m) m.classList.add('active');
+        },
+
+        closeModal(id) {
+          const m = document.getElementById(id);
+          if (m) m.classList.remove('active');
+        },
+
+        // -------------------------------------------------------------
+        // 2. الكاميرا الإلزامية وتصنيف الذكاء الاصطناعي التلقائي
+        // -------------------------------------------------------------
+        processCameraCapture(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.currentCapturedPhoto = e.target.result;
+            
+            // محاكاة تحليل الرؤية الحاسوبية والذكاء الاصطناعي
+            this.runAiVisionClassifier(file.name);
+          };
+          reader.readAsDataURL(file);
+        },
+
+        runAiVisionClassifier(fileName) {
+          const resultCard = document.getElementById('aiAnalysisResultCard');
+          const submitBtn = document.getElementById('btnSubmitReportFinal');
+          const previewImg = document.getElementById('capturedPhotoPreview');
+          
+          previewImg.src = this.currentCapturedPhoto;
+          resultCard.style.display = 'block';
+
+          // خوارزمية التعرف الآلي على نوع المشكلة (Road, Light, Water, Garbage, Parks, School)
+          const lower = (fileName || '').toLowerCase();
+          let detected = {
+            catKey: 'road_damage',
+            category: 'أضرار الطرق والشوارع',
+            dept: 'قسم صيانة الطرق والجسور',
+            confidence: (94.5 + Math.random() * 4).toFixed(1) + '%'
+          };
+
+          if (lower.includes('light') || lower.includes('إنارة') || lower.includes('كهرباء')) {
+            detected = { catKey: 'street_lighting', category: 'أعمدة وإنارة الشوارع', dept: 'قسم الإنارة والشبكات الكهربائية', confidence: '98.5%' };
+          } else if (lower.includes('water') || lower.includes('ماء') || lower.includes('تسرب')) {
+            detected = { catKey: 'water_leakage', category: 'تسربات وشبكات المياه', dept: 'قسم شبكات المياه والصرف الصحي', confidence: '99.1%' };
+          } else if (lower.includes('garbage') || lower.includes('نظافة') || lower.includes('ردم')) {
+            detected = { catKey: 'garbage', category: 'النفايات والنظافة العامة', dept: 'قسم النظافة وإدارة النفايات', confidence: '95.2%' };
+          } else if (lower.includes('park') || lower.includes('حديقة') || lower.includes('شجر')) {
+            detected = { catKey: 'parks_damage', category: 'أضرار الحدائق والمتنزهات', dept: 'قسم الحدائق والتشجير', confidence: '93.8%' };
+          }
+
+          this.detectedAiResult = detected;
+
+          document.getElementById('aiDetectedCatText').textContent = detected.category;
+          document.getElementById('aiDirectedDeptText').textContent = detected.dept;
+          document.getElementById('aiConfidenceText').textContent = detected.confidence + ' Confidence';
+
+          // تفعيل زر الإرسال لأن الصورة الإلزامية التقطت
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `✓ إرسال البلاغ المصنف آلياً (${detected.category})`;
+        },
+
+        // -------------------------------------------------------------
+        // 3. الخريطة وتحديد الموقع GPS (Leaflet / OpenStreetMap)
+        // -------------------------------------------------------------
+        initMiniReportMap() {
+          const mapEl = document.getElementById('reportMiniMap');
+          if (!mapEl || typeof L === 'undefined') return;
+
+          if (!this.reportMiniMap) {
+            this.reportMiniMap = L.map('reportMiniMap').setView([24.7136, 46.6753], 15);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+            }).addTo(this.reportMiniMap);
+
+            this.reportMiniMarker = L.marker([24.7136, 46.6753], { draggable: true }).addTo(this.reportMiniMap)
+              .bindPopup('موقع البلاغ المحدد (يمكن سحب العلامة لتعديل النقطة)').openPopup();
+
+            this.reportMiniMarker.on('dragend', (e) => {
+              const pos = e.target.getLatLng();
+              this.currentGpsCoords = { lat: pos.lat, lng: pos.lng, isReal: true };
+              document.getElementById('allInOneGpsCoords').textContent = `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`;
+              this.reverseGeocode(pos.lat, pos.lng);
+            });
+
+            this.reportMiniMap.on('click', (e) => {
+              this.reportMiniMarker.setLatLng(e.latlng);
+              this.currentGpsCoords = { lat: e.latlng.lat, lng: e.latlng.lng, isReal: true };
+              document.getElementById('allInOneGpsCoords').textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+              this.reverseGeocode(e.latlng.lat, e.latlng.lng);
+            });
+
+            // جلب الموقع الحقيقي للجهاز عبر navigator.geolocation.getCurrentPosition()
+            this.refreshGpsLocation();
+          } else {
+            this.reportMiniMap.invalidateSize();
+          }
+        },
+
+        refreshGpsLocation() {
+          const btn = document.getElementById('btnRefreshGps');
+          const statusText = document.getElementById('allInOneGpsCoords');
+          const addressInput = document.getElementById('reportLocationAddress');
+          const alertBox = document.getElementById('gpsAlertBox');
+
+          if (btn) btn.textContent = '⏳ جاري رصد إحداثيات GPS الحقيقية...';
+          if (statusText) statusText.textContent = 'جاري الاتصال بـ GPS...';
+
+          if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                const realLat = pos.coords.latitude;
+                const realLng = pos.coords.longitude;
+                const accuracy = Math.round(pos.coords.accuracy || 10);
+
+                this.currentGpsCoords = { lat: realLat, lng: realLng, accuracy: accuracy, isReal: true };
+
+                if (btn) btn.textContent = '✓ تم تحديد موقعك الفعلي';
+                if (statusText) statusText.textContent = `${realLat.toFixed(5)}, ${realLng.toFixed(5)} (دقة: ${accuracy}م)`;
+                if (addressInput) addressInput.value = `الموقع الفعلي للجهاز: ${realLat.toFixed(5)}, ${realLng.toFixed(5)}`;
+
+                if (this.reportMiniMap) {
+                  this.reportMiniMap.setView([realLat, realLng], 16);
+                  if (this.reportMiniMarker) {
+                    this.reportMiniMarker.setLatLng([realLat, realLng])
+                      .bindPopup(`<b>موقعك الحقيقي (GPS)</b><br>خط عرض: ${realLat.toFixed(5)}<br>خط طول: ${realLng.toFixed(5)}<br>الدقة: ${accuracy} متر`).openPopup();
+                  }
+                }
+
+                if (alertBox) alertBox.style.display = 'none';
+
+                // جلب اسم الشارع والحي الحقيقي عبر Nominatim
+                this.reverseGeocode(realLat, realLng);
+              },
+              (err) => {
+                let msg = 'تعذر الحصول على إحداثيات GPS الدقيقة.';
+                if (err.code === 1) {
+                  msg = 'تم رفض الإذن بمشاركة الموقع من قبل المتصفح. يرجى تفعيل إذن الموقع.';
+                } else if (err.code === 2) {
+                  msg = 'خدمة الموقع الجغرافي GPS غير متاحة حالياً على الجهاز.';
+                } else if (err.code === 3) {
+                  msg = 'انتهت مهلة رصد القمر الصناعي / GPS.';
+                }
+
+                if (window.location.protocol === 'file:') {
+                  msg += ' (تنبيه: المتصفحات تمنع الـ GPS عند فتح الملف مباشرة بـ file://؛ يرجى تشغيل المشروع عبر Live Server في VS Code على http://localhost:5500).';
+                }
+
+                if (btn) btn.textContent = '📍 إعادة المحاولة بالـ GPS';
+                if (statusText) statusText.textContent = 'تعذر رصد GPS تلقائياً';
+                if (alertBox) {
+                  alertBox.style.display = 'block';
+                  alertBox.style.background = '#fef2f2';
+                  alertBox.style.color = '#991b1b';
+                  alertBox.style.border = '1px solid #fecaca';
+                  alertBox.innerHTML = `⚠️ ${msg}`;
+                }
+              },
+              { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            );
+          } else {
+            alert('متصفحك لا يدعم خاصية تحديد الموقع الجغرافي Geolocation.');
+          }
+        },
+
+        reverseGeocode(lat, lng) {
+          const addressInput = document.getElementById('reportLocationAddress');
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ar`)
+            .then(res => res.json())
+            .then(data => {
+              if (data && data.display_name && addressInput) {
+                addressInput.value = data.display_name;
+              }
+            })
+            .catch(() => {});
+        },
+
+        initCityMap() {
+          const mapEl = document.getElementById('interactiveCityMapEl');
+          if (!mapEl || typeof L === 'undefined') return;
+
+          if (!this.leafletCityMap) {
+            this.leafletCityMap = L.map('interactiveCityMapEl').setView([24.7136, 46.6753], 13);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+            }).addTo(this.leafletCityMap);
+          } else {
+            this.leafletCityMap.invalidateSize();
+          }
+
+          this.renderMapMarkers('all');
+        },
+
+        renderMapMarkers(catFilter = 'all') {
+          if (!this.leafletCityMap || typeof L === 'undefined') return;
+
+          // Clear previous markers
+          this.cityMarkers.forEach(m => this.leafletCityMap.removeLayer(m));
+          this.cityMarkers = [];
+
+          const reports = Store.getReports();
+          reports.forEach(r => {
+            if (catFilter !== 'all' && r.categoryKey !== catFilter) return;
+
+            const marker = L.marker([r.lat, r.lng]).addTo(this.leafletCityMap);
+            marker.bindPopup(`
+              <div style="font-family: Tajawal, sans-serif; text-align: right; min-width: 180px;">
+                <div style="font-size: 11px; font-weight:800; color: #0a4d3c;">${r.id}</div>
+                <strong style="font-size: 13px; display:block; margin-top:2px;">${r.title}</strong>
+                <div style="font-size: 11px; color: #4a5568;">القسم: ${r.department}</div>
+                <div style="margin-top: 6px;">
+                  <span style="font-size: 11px; font-weight:700; color: #16a34a;">الحالة: ${r.statusArabic}</span>
+                </div>
+                <button type="button" onclick="app.showReport('${r.id}')" style="margin-top:6px; background:#0a4d3c; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:11px; cursor:pointer;">
+                  عرض تفاصيل البلاغ
+                </button>
+              </div>
+            `);
+            this.cityMarkers.push(marker);
+          });
+        },
+
+        filterMap(catKey) {
+          this.renderMapMarkers(catKey);
+        },
+
+        // -------------------------------------------------------------
+        // 4. تقديم البلاغ
+        // -------------------------------------------------------------
+        submitAiReport(e) {
+          e.preventDefault();
+          if (!this.currentCapturedPhoto) {
+            alert('يجب التقاط صورة المشكلة بالكاميرا أولاً لتفعيل المعالجة الذكية.');
+            return;
+          }
+
+          const desc = document.getElementById('reportUserDesc').value.trim();
+          const list = Store.getReports();
+          const count = list.length + 1;
+          const newId = `SCE-2026-${String(count).padStart(5, '0')}`;
+
+          const locAddress = document.getElementById('reportLocationAddress').value.trim() || `الموقع الجغرافي: ${this.currentGpsCoords.lat.toFixed(5)}, ${this.currentGpsCoords.lng.toFixed(5)}`;
+
+          const newReport = {
+            id: newId,
+            categoryKey: this.detectedAiResult.catKey,
+            category: this.detectedAiResult.category,
+            title: `بلاغ: ${this.detectedAiResult.category} (${locAddress.slice(0, 32)})`,
+            description: desc || 'تم رصد وتصنيف المشكلة عبر كاميرا الذكاء الاصطناعي ونظام تحديد المواقع GPS.',
+            location: locAddress,
+            lat: this.currentGpsCoords.lat,
+            lng: this.currentGpsCoords.lng,
+            citizenName: 'أحمد بن عبد الله',
+            citizenPhone: '0501234567',
+            date: '2026-11-30',
+            status: 'submitted',
+            statusArabic: 'تم إرسال البلاغ',
+            department: this.detectedAiResult.dept,
+            aiConfidence: this.detectedAiResult.confidence,
+            photo: this.currentCapturedPhoto,
+            timeline: [
+              { step: 1, title: 'تم إرسال البلاغ', date: '2026-11-30', note: 'تم التقاط الصورة بالكاميرا وتحليلها آلياً وتوليد الرقم المرجعي.', done: true, current: true },
+              { step: 2, title: 'قيد المراجعة', date: '', note: '', done: false },
+              { step: 3, title: 'قيد المعالجة', date: '', note: '', done: false },
+              { step: 4, title: 'تمت معالجة المشكلة', date: '', note: '', done: false }
+            ]
+          };
+
+          list.unshift(newReport);
+          Store.saveReports(list);
+
+          this.activeReportId = newId;
+          document.getElementById('successReportIdText').textContent = newId;
+          this.navigate('report-success');
+        },
+
+        viewActiveReportDetails() {
+          this.showReport(this.activeReportId);
+        },
+
+        showReport(id) {
+          const report = Store.getReports().find(r => r.id === id) || Store.getReports()[0];
+          this.activeReportId = report.id;
+          document.getElementById('detReportId').textContent = report.id;
+          document.getElementById('detReportTitle').textContent = report.title;
+          document.getElementById('detReportLocation').textContent = report.location;
+          document.getElementById('detReportDate').textContent = report.date;
+          document.getElementById('detDesc').textContent = report.description;
+          document.getElementById('detStatusBadge').textContent = report.statusArabic;
+          document.getElementById('detStatusBadge').className = `status-pill ${report.status}`;
+          document.getElementById('detPhotoImg').src = report.photo;
+          document.getElementById('detAiConfidence').textContent = `AI Confidence: ${report.aiConfidence || '96%'}`;
+          document.getElementById('detAiCat').textContent = report.category;
+          document.getElementById('detAiDept').textContent = `الجهة المسؤولة: ${report.department}`;
+
+          const container = document.getElementById('detTimelineContainer');
+          container.innerHTML = report.timeline.map((step, idx) => `
+            <div class="human-timeline-step ${step.done ? 'completed' : ''} ${step.current ? 'active' : ''}">
+              <div class="timeline-step-badge">${step.done ? '✓' : idx + 1}</div>
+              <div>
+                <strong style="color:var(--color-text-main); font-size:14px;">${step.title}</strong>
+                <div style="font-size:12px; color:var(--color-text-muted);">${step.note || 'مرحلة معالجة معتمدة'}</div>
+                ${step.date ? `<div style="font-size:10px; color:var(--color-text-subtle);">⏰ ${step.date}</div>` : ''}
+              </div>
+            </div>
+          `).join('');
+
+          this.navigate('report-details');
+        },
+
+        renderMyReports() {
+          const reports = Store.getReports();
+          const c = document.getElementById('myReportsCardsContainer');
+          c.innerHTML = reports.map(r => `
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="app.showReport('${r.id}')">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <img src="${r.photo}" style="width:70px; height:55px; object-fit:cover; border-radius:6px;" alt="صورة">
+                <div>
+                  <span style="font-family:monospace; font-size:11px; font-weight:800; color:var(--color-primary);">${r.id}</span>
+                  <strong style="display:block; font-size:14px; margin-top:2px;">${r.title}</strong>
+                  <div style="font-size:11px; color:var(--color-text-subtle);">📍 ${r.location} • 📅 ${r.date}</div>
+                </div>
+              </div>
+              <div style="text-align:left;">
+                <span class="status-pill ${r.status}">${r.statusArabic}</span>
+                <div style="font-size:12px; font-weight:700; color:var(--color-primary); margin-top:6px;">التفاصيل ←</div>
+              </div>
+            </div>
+          `).join('');
+        },
+
+        // -------------------------------------------------------------
+        // 5. مصادقة الموظفين بالباركود أو الرمز التفعيلي الرسمي
+        // -------------------------------------------------------------
+        quickBarcode(code) {
+          document.getElementById('govBarcodeOrCodeInput').value = code;
+        },
+
+        simulateBarcodeScan() {
+          const codes = ['EMP-MUN-9901', 'EMP-ROADS-4420', 'EMP-LIGHT-3310'];
+          const picked = codes[Math.floor(Math.random() * codes.length)];
+          document.getElementById('govBarcodeOrCodeInput').value = picked;
+          alert(`📷 تم مسح الباركود بنجاح: [ ${picked} ]`);
+        },
+
+        handleBarcodeLogin(e) {
+          e.preventDefault();
+          const val = document.getElementById('govBarcodeOrCodeInput').value.trim().toUpperCase();
+          const staff = DEFAULT_STAFF.find(s => s.barcode === val) || DEFAULT_STAFF[0];
+          
+          Store.setStaff(staff);
+          alert(`✓ تم التحقق الرسمي من الباركود: مصرح لـ (${staff.name}) - [${staff.roleArabic}] في [${staff.department}].`);
+          this.navigate('gov-dashboard');
+        },
+
+        logoutGov() {
+          this.navigate('gov-login');
+        },
+
+        renderGovDashboard() {
+          const staff = Store.getStaff();
+          document.getElementById('govStaffName').textContent = staff.name;
+          document.getElementById('govStaffDept').textContent = staff.department;
+          document.getElementById('govStaffRole').textContent = staff.roleArabic;
+          document.getElementById('govStaffBarcodeBadge').textContent = staff.barcode;
+          document.getElementById('govUserAvatar').textContent = staff.avatar || '👨‍💼';
+
+          // Reports table
+          let reports = Store.getReports();
+          if (staff.role === 'department_manager' || staff.role === 'employee') {
+            reports = reports.filter(r => r.department === staff.department);
+          }
+
+          const tbody = document.getElementById('govReportsTableBody');
+          tbody.innerHTML = reports.map(r => `
+            <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+              <td style="padding:10px; font-family:monospace; font-weight:800; color:var(--color-primary);">${r.id}</td>
+              <td style="padding:10px;"><img src="${r.photo}" style="width:50px; height:36px; object-fit:cover; border-radius:4px;"></td>
+              <td style="padding:10px;">
+                <strong>${r.category}</strong>
+                <div style="font-size:11px; color:var(--color-text-subtle);">${r.title}</div>
+              </td>
+              <td style="padding:10px; font-size:12px;">${r.location}</td>
+              <td style="padding:10px;"><span class="status-pill ${r.status}">${r.statusArabic}</span></td>
+              <td style="padding:10px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openGovInspection('${r.id}')" style="font-size:11px; padding:3px 8px;">
+                  فحص وتحديث ⚙️
+                </button>
+              </td>
+            </tr>
+          `).join('');
+
+          // Render Projects tab
+          const pGrid = document.getElementById('govProjectsListGrid');
+          pGrid.innerHTML = Store.getProjects().map(p => `
+            <div style="border:1px solid var(--color-border); border-radius:10px; padding:1rem; background:var(--color-surface-warm);">
+              <span class="status-pill submitted" style="font-size:10px;">${p.status}</span>
+              <h4 style="font-size:13px; color:var(--color-primary); margin-top:4px;">${p.title}</h4>
+              <div style="font-size:11px; color:var(--color-text-subtle);">📍 ${p.location}</div>
+              <div style="font-size:12px; font-weight:700; color:#c5a059; margin-top:4px;">الميزانية: ${p.budget}</div>
+              <div style="margin-top:6px; font-size:11px; font-weight:700;">نسبة الإنجاز: ${p.progress}%</div>
+              <div style="height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden; margin-top:2px;">
+                <div style="width:${p.progress}%; height:100%; background:#10b981;"></div>
+              </div>
+            </div>
+          `).join('');
+        },
+
+        switchGovTab(tabName) {
+          ['reports', 'map', 'projects'].forEach(t => {
+            document.getElementById(`govTab${t.charAt(0).toUpperCase() + t.slice(1)}`).style.display = (t === tabName) ? 'block' : 'none';
+          });
+
+          if (tabName === 'map') {
+            setTimeout(() => {
+              if (!this.govOpsMap && typeof L !== 'undefined') {
+                this.govOpsMap = L.map('govOperationsMapEl').setView([24.7136, 46.6753], 12);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                  maxZoom: 19,
+                  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+                }).addTo(this.govOpsMap);
+                Store.getReports().forEach(r => {
+                  L.marker([r.lat, r.lng]).addTo(this.govOpsMap)
+                    .bindPopup(`<b>${r.id}</b><br>${r.title}<br><b>${r.statusArabic}</b>`);
+                });
+              } else if (this.govOpsMap) {
+                this.govOpsMap.invalidateSize();
+              }
+            }, 150);
+          }
+        },
+
+        openGovInspection(id) {
+          const report = Store.getReports().find(r => r.id === id);
+          if (!report) return;
+
+          document.getElementById('inspModalReportId').value = report.id;
+          document.getElementById('inspModalTitle').textContent = report.title;
+          document.getElementById('inspModalLocation').textContent = `📍 ${report.location} • أرسل: ${report.date}`;
+          document.getElementById('inspModalStatusBadge').textContent = report.statusArabic;
+          document.getElementById('inspModalImg').src = report.photo;
+          document.getElementById('inspModalAiCat').textContent = `${report.category} (${report.aiConfidence || '96%'})`;
+          document.getElementById('inspModalDesc').textContent = report.description;
+          document.getElementById('inspModalStatusSelect').value = report.status;
+
+          this.openModal('govInspectModal');
+        },
+
+        handleGovUpdateReport(e) {
+          e.preventDefault();
+          const id = document.getElementById('inspModalReportId').value;
+          const status = document.getElementById('inspModalStatusSelect').value;
+          const note = document.getElementById('inspModalNoteInput').value.trim();
+
+          const list = Store.getReports();
+          const r = list.find(x => x.id === id);
+          if (r) {
+            const arMap = {
+              submitted: 'تم إرسال البلاغ',
+              under_review: 'قيد المراجعة',
+              in_progress: 'قيد المعالجة الميدانية',
+              resolved: 'تمت معالجة المشكلة',
+              rejected: 'مرفوض'
+            };
+            r.status = status;
+            r.statusArabic = arMap[status];
+
+            if (status === 'resolved') {
+              r.timeline[3].done = true;
+              r.timeline[3].current = true;
+              r.timeline[3].note = note || 'تم إنجاز أعمال الصيانة الميدانية بالكامل وإغلاق البلاغ.';
+            } else if (status === 'in_progress') {
+              r.timeline[2].done = true;
+              r.timeline[2].current = true;
+              if (note) r.timeline[2].note = note;
+            }
+
+            Store.saveReports(list);
+            alert(`✓ تم تحديث حالة البلاغ (${id}) بنجاح وعكسها مباشرة للمواطن وعلى الخريطة.`);
+            this.closeModal('govInspectModal');
+            this.renderGovDashboard();
+          }
+        },
+
+        // -------------------------------------------------------------
+        // 6. مشاريع تطوير المدينة (Section 9)
+        // -------------------------------------------------------------
+        renderDevProjects() {
+          const container = document.getElementById('devProjectsContainer');
+          container.innerHTML = Store.getProjects().map(p => `
+            <div style="background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl); overflow:hidden; box-shadow:var(--shadow-xs);">
+              <img src="${p.duringPhoto}" style="width:100%; height:160px; object-fit:cover;" alt="صورة المشروع">
+              <div style="padding:1.25rem;">
+                <span class="status-pill in_progress" style="font-size:10px;">${p.status}</span>
+                <h3 style="font-size:1.1rem; color:var(--color-primary); margin-top:6px; margin-bottom:4px;">${p.title}</h3>
+                <div style="font-size:12px; color:var(--color-text-subtle);">📍 الموقع: ${p.location}</div>
+                <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">القسم المشرف: ${p.department}</div>
+                
+                <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px; font-weight:700;">
+                  <span>الميزانية: <strong style="color:#c5a059;">${p.budget}</strong></span>
+                  <span style="color:#10b981;">الإنجاز: ${p.progress}%</span>
+                </div>
+                
+                <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-top:4px;">
+                  <div style="width:${p.progress}%; height:100%; background:#10b981;"></div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        },
+
+        handleCitizenLogin(e) {
+          e.preventDefault();
+          this.navigate('my-reports');
+        }
+      };
+
+      // Initial Navigation
+      app.navigate('home');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متابعة حالة البلاغ | عين المدينة الذكية (V1.0)</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/portal-citizen.css">
+
+  <!-- Leaflet CSS & JS for Map Location -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    .details-mini-map {
+      height: 180px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      margin-top: 10px;
+      z-index: 1;
+    }
+    .photo-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .photo-card-box {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #fff;
+    }
+    .photo-card-box img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      background: #fafaf8;
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Simple Nav -->
+  <header style="background-color: #ffffff; border-bottom: 1px solid var(--color-border); padding: 12px 0;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <a href="./dashboard.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+      <div style="display: flex; gap: var(--space-2);">
+        <a href="./my-reports.html" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
+          ← العودة لبلاغاتي
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: var(--space-8); padding-bottom: var(--space-12);">
+    <div class="container" style="max-width: 780px;">
+      
+      <!-- رأس بطاقة البلاغ -->
+      <div class="card" style="margin-bottom: var(--space-6); padding: var(--space-6);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-3);">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <span class="auth-badge" id="reportCategoryBadge" style="margin-bottom: 0;">القطاع</span>
+              <span style="font-family: monospace; font-size: 13px; font-weight: 800; color: var(--color-primary); background: var(--color-primary-surface); padding: 3px 8px; border-radius: 4px; direction: ltr;" id="reportIdText">
+                SCE-2026-00421
+              </span>
+            </div>
+            <h1 style="font-size: var(--text-2xl); color: var(--color-primary); margin-bottom: 4px;" id="reportTitleText">
+              عنوان البلاغ
+            </h1>
+            <div style="font-size: var(--text-xs); color: var(--color-text-subtle);">
+              📍 <span id="reportLocationText">الموقع</span> • 📅 تم الإرسال في: <span id="reportDateText">التاريخ</span>
+            </div>
+          </div>
+
+          <div style="text-align: left;">
+            <span id="currentStatusBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 800;">
+              قيد المعالجة
+            </span>
+          </div>
+        </div>
+
+        <!-- معلومات القسم والتصنيف الذكي -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: var(--space-4); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <span style="font-size: 12px; color: #047857; font-weight: 700;">القسم البلدي المسؤول: </span>
+            <strong style="font-size: 13px; color: #065f46;" id="reportDepartmentText">قسم صيانة الطرق والجسور</strong>
+          </div>
+          <div style="font-size: 12px; color: #059669;" id="aiBadgeText">
+            🤖 تم التصنيف آلياً بالذكاء الاصطناعي (دقة 97.4%)
+          </div>
+        </div>
+
+        <!-- وصف المواطن -->
+        <div style="background-color: var(--color-surface-warm); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">
+          <div style="font-size: var(--text-xs); font-weight: 700; color: var(--color-text-subtle); margin-bottom: 4px;">
+            الوصف المسجل للبلاغ:
+          </div>
+          <p style="font-size: var(--text-sm); color: var(--color-text-main); line-height: 1.6; margin-bottom: 0;" id="reportDescText">
+            -
+          </p>
+        </div>
+
+        <!-- خريطة موقع البلاغ -->
+        <div style="margin-bottom: var(--space-4);">
+          <div style="font-size: var(--text-xs); font-weight: 700; color: var(--color-text-subtle); margin-bottom: 4px;">
+            الموقع الجغرافي الدقيق على الخريطة الحضرية:
+          </div>
+          <div id="detailsMiniMap" class="details-mini-map"></div>
+        </div>
+
+        <!-- صور البلاغ (الصور الملتقطة بالكاميرا + صورة الإنجاز في حال المعالجة) -->
+        <div id="photosContainer">
+          <div style="font-size: var(--text-xs); font-weight: 700; color: var(--color-text-subtle); margin-bottom: 6px;">
+            التوثيق الفوتوغرافي للبلاغ:
+          </div>
+          <div class="photo-compare-grid" id="photoCompareGrid">
+            <!-- Dynamic photos -->
+          </div>
+        </div>
+      </div>
+
+      <!-- مسار مراحل المعالجة الإنسانية الـ 5 (ماذا حدث لبلاغي؟) -->
+      <div class="details-timeline-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-3); margin-bottom: var(--space-4);">
+          <h2 style="font-size: var(--text-xl); color: var(--color-primary); margin: 0;">
+            مسار معالجة البلاغ (ماذا حدث لبلاغك؟)
+          </h2>
+          <span style="font-size: var(--text-xs); color: var(--color-text-subtle);">
+            تحديث فوري ومباشر
+          </span>
+        </div>
+
+        <div class="human-timeline" id="humanTimelineContainer">
+          <!-- 5 Steps Generated dynamically -->
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: var(--space-8);">
+        <a href="./my-reports.html" class="btn btn-secondary" style="border-radius: var(--radius-full);">
+          العودة لقائمة جميع البلاغات
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../assets/js/store.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const reportId = urlParams.get('id') || 'SCE-2026-00421';
+
+    const report = Store.getReportById(reportId);
+
+    if (!report) {
+      alert('لم يتم العثور على البلاغ المطلوب.');
+      window.location.href = './my-reports.html';
+    } else {
+      document.getElementById('reportIdText').textContent = report.id;
+      document.getElementById('reportCategoryBadge').textContent = report.category;
+      document.getElementById('reportTitleText').textContent = report.title;
+      document.getElementById('reportLocationText').textContent = report.location;
+      document.getElementById('reportDateText').textContent = `${report.date} (${report.time})`;
+      document.getElementById('reportDescText').textContent = report.description;
+      document.getElementById('reportDepartmentText').textContent = report.department || 'قسم الخدمات والعمليات البلدية';
+      
+      const badge = document.getElementById('currentStatusBadge');
+      badge.textContent = report.statusArabic;
+
+      // ضبط لون البادج بحسب حالات PRD
+      if (report.status === 'resolved') {
+        badge.style = 'display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: var(--radius-full); font-size: 14px; font-weight: 800; background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;';
+      } else if (report.status === 'in_progress') {
+        badge.style = 'display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: var(--radius-full); font-size: 14px; font-weight: 800; background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a;';
+      } else if (report.status === 'rejected') {
+        badge.style = 'display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: var(--radius-full); font-size: 14px; font-weight: 800; background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;';
+      } else {
+        badge.style = 'display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: var(--radius-full); font-size: 14px; font-weight: 800; background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;';
+      }
+
+      // تهيئة خريطة Leaflet لموقع البلاغ
+      const lat = report.lat || 24.7136;
+      const lng = report.lng || 46.6753;
+      if (typeof L !== 'undefined') {
+        const miniMap = L.map('detailsMiniMap').setView([lat, lng], 15);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+        }).addTo(miniMap);
+        L.marker([lat, lng]).addTo(miniMap)
+          .bindPopup(`<b>${report.category}</b><br>${report.location}`)
+          .openPopup();
+      }
+
+      // عرض الصور (الصورة الملتقطة + الإضافية + صورة الإنجاز)
+      const photosGrid = document.getElementById('photoCompareGrid');
+      let photosHTML = '';
+
+      if (report.photo) {
+        photosHTML += `
+          <div class="photo-card-box">
+            <img src="${report.photo}" alt="صورة المشكلة بالكاميرا">
+            <div class="photo-card-title">📷 صورة المشكلة (المواطن)</div>
+          </div>
+        `;
+      }
+      if (report.extraPhoto) {
+        photosHTML += `
+          <div class="photo-card-box">
+            <img src="${report.extraPhoto}" alt="صورة إضافية">
+            <div class="photo-card-title">📷 زاوية إضافية (المواطن)</div>
+          </div>
+        `;
+      }
+      if (report.completionPhoto) {
+        photosHTML += `
+          <div class="photo-card-box" style="border-color: #10b981;">
+            <img src="${report.completionPhoto}" alt="صورة الإنجاز بعد المعالجة">
+            <div class="photo-card-title" style="background:#ecfdf5; color:#047857; font-weight:800;">✓ صورة إنجاز العمل (البلدية)</div>
+          </div>
+        `;
+      }
+      photosGrid.innerHTML = photosHTML || '<div style="font-size:12px; color:var(--color-text-subtle);">لا توجد صور مرفقة.</div>';
+
+      // مراحل التايم لاين الخمسة المعتمدة في PRD
+      const timelineContainer = document.getElementById('humanTimelineContainer');
+      const timeline = report.timeline || [
+        { title: 'تم استلام البلاغ', date: report.date, done: true, current: false, note: 'تم تسجيل البلاغ في النظام البلدي بنجاح وتوثيق بيانات المشكلة.' },
+        { title: 'قيد المراجعة', date: report.date, done: true, current: true, note: 'يقوم فريق غرفة العمليات بالتحقق من الموقع والصور وتحديد فرقة العمل.' },
+        { title: 'تم تحويله إلى الجهة المختصة', date: '', done: false, current: false, note: 'أحيل البلاغ إلى القسم والفرقة الميدانية المسؤولة لتجهيز المواد والمعدات.' },
+        { title: 'قيد المعالجة', date: '', done: false, current: false, note: 'فرقة الصيانة الميدانية تباشر الإصلاح والمعالجة في الموقع المحدد.' },
+        { title: 'تمت معالجة المشكلة', date: '', done: false, current: false, note: 'تم إنجاز أعمال الصيانة بنجاح وفحص الجودة وإغلاق البلاغ.' }
+      ];
+
+      timelineContainer.innerHTML = timeline.map((item, index) => {
+        let stepClass = '';
+        let badgeContent = index + 1;
+
+        if (item.done) {
+          stepClass = 'completed';
+          badgeContent = '✓';
+        }
+        if (item.current) {
+          stepClass += ' active';
+          badgeContent = '⚙';
+        }
+
+        return `
+          <div class="human-timeline-step ${stepClass}">
+            <div class="timeline-step-badge">
+              ${badgeContent}
+            </div>
+            <div class="timeline-step-content">
+              <div class="timeline-step-title">
+                ${item.title}
+              </div>
+              <div class="timeline-step-note">
+                ${item.note || ''}
+              </div>
+              ${item.date ? `<div class="timeline-step-date">⏰ ${item.date}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Smart City Eye - عين المدينة الذكية
+   Layout & Responsive System (Refined)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Hero Section (منطقة ترحيبية راقية بلمسة خريطة وشبكة حضرية ذكية)
+   -------------------------------------------------------------------------- */
+.hero-section {
+  padding-block: var(--space-16) var(--space-20);
+  background-color: var(--color-bg);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* خلفية زخرفية مستوحاة من خريطة وخطوط اتصال المدينة الذكية */
+.hero-ambient-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: 
+    radial-gradient(circle at 85% 15%, rgba(18, 99, 78, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(197, 160, 89, 0.06) 0%, transparent 40%),
+    linear-gradient(to right, rgba(230, 225, 216, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(230, 225, 216, 0.35) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 54px 54px, 54px 54px;
+}
+
+/* لمسة هندسية لخطوط الاتصال الحضرية العلوية */
+.hero-network-vectors {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-network-vectors svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: var(--space-12);
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.45rem 1.15rem;
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-xs);
+}
+
+.hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.hero-title {
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1.25;
+  margin-bottom: var(--space-5);
+  letter-spacing: -0.015em;
+}
+
+.hero-subtitle {
+  font-size: clamp(1.1rem, 1.35vw, 1.28rem);
+  color: var(--color-text-muted);
+  line-height: 1.75;
+  max-width: 580px;
+  margin-bottom: var(--space-8);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-10);
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  width: 100%;
+}
+
+.hero-stat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-stat-num {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.hero-stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  margin-top: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Services Grid (6 Categories)
+   -------------------------------------------------------------------------- */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   3. Workflow Steps (3 Steps)
+   -------------------------------------------------------------------------- */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   4. Scope / Pillars (بلاغات، مقترحات، احتياجات)
+   -------------------------------------------------------------------------- */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   5. Municipal Partnership Banner
+   -------------------------------------------------------------------------- */
+.civic-banner {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: #ffffff;
+  border-radius: var(--radius-xl);
+  padding: var(--space-10) var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.civic-banner-content h3 {
+  color: #ffffff;
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-2);
+}
+
+.civic-banner-content p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: var(--text-base);
+  max-width: 650px;
+  margin-bottom: 0;
+  line-height: 1.65;
+}
+
+/* --------------------------------------------------------------------------
+   6. Footer
+   -------------------------------------------------------------------------- */
+.footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--color-border);
+  padding-block: var(--space-12) var(--space-8);
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-10);
+  margin-bottom: var(--space-10);
+}
+
+.footer-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-width: 420px;
+  margin-top: var(--space-3);
+  line-height: 1.7;
+}
+
+.footer-col-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: var(--space-4);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footer-link {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.footer-link:hover {
+  color: var(--color-primary);
+}
+
+.footer-bottom {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.graduation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--color-primary-surface);
+  color: var(--color-primary);
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  border: 1px solid rgba(10, 77, 60, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   7. Mobile Navigation Drawer & Responsiveness
+   -------------------------------------------------------------------------- */
+.mobile-nav-drawer {
+  position: fixed;
+  top: var(--navbar-height);
+  right: 0;
+  left: 0;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-110%);
+  transition: transform var(--transition-normal);
+  z-index: 999;
+}
+
+.mobile-nav-drawer.active {
+  transform: translateY(0);
+}
+
+.mobile-nav-link {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text-main);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.mobile-nav-link.active {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+  }
+
+  .hero-visual {
+    max-width: 600px;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pillars-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .nav-links,
+  .nav-actions .btn-login-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  .civic-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pillars-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .hero-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: var(--space-3);
+    text-align: center;
+  }
+}

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بوابة المواطن | عين المدينة الذكية</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/portal-citizen.css">
+</head>
+<body>
+
+  <!-- 1. Citizen Navbar -->
+  <header class="citizen-header">
+    <div class="container citizen-header-inner">
+      
+      <a href="../index.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+
+      <div style="display: flex; align-items: center; gap: var(--space-3);">
+        <div class="citizen-user-pill">
+          <div class="citizen-avatar" id="avatarInitial">م</div>
+          <div>
+            <div class="citizen-user-name" id="citizenNameDisplay">المواطن</div>
+            <div class="citizen-user-phone" id="citizenPhoneDisplay">0500000000</div>
+          </div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
+          خروج
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: var(--space-10);">
+    <div class="container">
+      
+      <!-- Welcome Banner -->
+      <div class="dashboard-welcome">
+        <div class="welcome-text">
+          <h1>أهلاً بك، <span id="welcomeCitizenName" style="color: var(--color-primary);">عزيزي المواطن</span></h1>
+          <p>منصتك البلدية المباشرة للمشاركة في تطوير وتحسين جودة الحياة في حيك ومدينتك.</p>
+        </div>
+        <a href="./submit-report.html" class="btn btn-primary btn-lg" style="box-shadow: var(--shadow-md);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>أبلغ عن مشكلة الآن</span>
+        </a>
+      </div>
+
+      <!-- 4 Clear Large Action Cards -->
+      <div class="citizen-actions-grid">
+        
+        <!-- 1. أبلغ عن مشكلة (الخيار الرئيسي الأكبر والأوضح) -->
+        <a href="./submit-report.html" class="action-card-large action-card-primary">
+          <div class="action-icon-large">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 9v4M12 17h.01"/>
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            </svg>
+          </div>
+          <h2 class="action-title-large">أبلغ عن مشكلة</h2>
+          <p class="action-desc-large">
+            الخيار الأساسي للإبلاغ السريع عن أي عطل أو خلل في الشوارع، الإنارة، النظافة، أو شبكات المياه بضغطة زر.
+          </p>
+          <div class="action-card-btn-hint">
+            <span>ابدأ تقديم البلاغ</span>
+            <span>←</span>
+          </div>
+        </a>
+
+        <!-- 2. بلاغاتي -->
+        <a href="./my-reports.html" class="action-card-large">
+          <div class="action-icon-large" style="background-color: #f0f4f8; color: #1e3a8a;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <h2 class="action-title-large">بلاغاتي</h2>
+          <p class="action-desc-large">
+            متابعة حالة وتحديثات البلاغات التي أرسلتها سابقاً ومعرفة إجراءات فرق الصيانة الميدانية خطوة بخطوة.
+          </p>
+          <div class="action-card-btn-hint">
+            <span id="reportsCountBadge">عرض كافة البلاغات</span>
+            <span>←</span>
+          </div>
+        </a>
+
+        <!-- 3. تقديم مقترح -->
+        <a href="#proposalModal" class="action-card-large" id="openProposalBtn">
+          <div class="action-icon-large" style="background-color: var(--color-accent-light); color: var(--color-accent-dark); border-color: rgba(197, 160, 89, 0.4);">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7Z"/>
+              <path d="M9 21h6"/>
+            </svg>
+          </div>
+          <h2 class="action-title-large">تقديم مقترح</h2>
+          <p class="action-desc-large">
+            شاركنا بأفكار وحلول مبتكرة لتطوير مرافق الحي، تجميل الساحات العامة، وزيادة جودة الحياة في مدينتك.
+          </p>
+          <div class="action-card-btn-hint" style="color: var(--color-accent-dark);">
+            <span>شارك بفكرتك الآن</span>
+            <span>←</span>
+          </div>
+        </a>
+
+        <!-- 4. حسابي -->
+        <a href="#accountModal" class="action-card-large" id="openAccountBtn">
+          <div class="action-icon-large" style="background-color: #f7fafc; color: #4a5568;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <h2 class="action-title-large">حسابي</h2>
+          <p class="action-desc-large">
+            استعراض بياناتك الأساسية (الاسم ورقم الهاتف وسجل المشاركة) وتحديثها متى أردت بكل أمان.
+          </p>
+          <div class="action-card-btn-hint" style="color: #4a5568;">
+            <span>إدارة الحساب</span>
+            <span>←</span>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Quick Active Report Highlight (إن وجد) -->
+      <div id="latestReportSection" style="display: none; background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-xs);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+          <span style="font-size: var(--text-xs); font-weight: 700; color: var(--color-primary);">آخر بلاغ قيد المتابعة</span>
+          <span id="latestReportStatus" class="preview-status-pill">قيد المعالجة</span>
+        </div>
+        <h3 id="latestReportTitle" style="font-size: var(--text-lg); margin-bottom: 4px;">عنوان البلاغ</h3>
+        <p id="latestReportLocation" style="font-size: var(--text-sm); color: var(--color-text-subtle); margin-bottom: var(--space-4);">الموقع</p>
+        <a id="latestReportLink" href="./report-details.html" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
+          متابعة مراحل المعالجة التفصيلية ←
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Proposal Modal -->
+  <div class="modal-overlay" id="proposalModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" id="closeProposalModal">✕</button>
+      <div class="modal-header">
+        <h3>تقديم مقترح لتطوير المدينة</h3>
+        <p>صوتك ورؤيتك تسهم في تخطيط مشاريع الأحياء الجديدة.</p>
+      </div>
+      <form id="proposalForm">
+        <div class="form-group">
+          <label class="form-label" for="propTitle">عنوان المقترح</label>
+          <input type="text" id="propTitle" class="form-control" placeholder="مثال: زيادة المساحات الخضراء وممشى الدراجات" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="propCategory">القطاع</label>
+          <select id="propCategory" class="form-control" style="background:#fff;">
+            <option value="الحدائق والمساحات العامة">الحدائق والمساحات العامة</option>
+            <option value="الطرق والشوارع">الطرق وحركة المشاة</option>
+            <option value="النظافة والبيئة">النظافة والبيئة</option>
+            <option value="الإنارة والمظهر الحضري">الإنارة والمظهر الحضري</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="propDesc">تفاصيل المقترح</label>
+          <textarea id="propDesc" class="form-control" rows="4" placeholder="اكتب فكرتك وكيف ستفيد سكان الحي..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: var(--radius-md);">
+          إرسال المقترح إلى البلدية
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div class="modal-overlay" id="accountModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close-btn" id="closeAccountModal">✕</button>
+      <div class="modal-header">
+        <h3>بيانات حسابي</h3>
+        <p>معلومات الاتصال المعتمدة لتوثيق بلاغاتك ومتابعتها.</p>
+      </div>
+      <div style="background-color: var(--color-bg); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: var(--space-4);">
+        <div style="margin-bottom: var(--space-3);">
+          <span style="font-size: var(--text-xs); color: var(--color-text-subtle); display: block;">الاسم المسجل:</span>
+          <strong id="accountModalName" style="font-size: var(--text-base); color: var(--color-primary);">-</strong>
+        </div>
+        <div>
+          <span style="font-size: var(--text-xs); color: var(--color-text-subtle); display: block;">رقم الهاتف:</span>
+          <strong id="accountModalPhone" style="font-size: var(--text-base); direction: ltr; display: inline-block;">-</strong>
+        </div>
+      </div>
+      <p style="font-size: var(--text-xs); color: var(--color-text-muted); line-height: 1.6;">
+        🛡️ لا يشارك النظام رقم هاتفك مع أي جهات خارجية، ويُستخدم فقط لإرسال إشعارات الإنجاز والتحقق من بلاغاتك.
+      </p>
+      <button type="button" class="btn btn-secondary" id="closeAccountModalBtn" style="width: 100%; border-radius: var(--radius-md);">
+        إغلاق
+      </button>
+    </div>
+  </div>
+
+  <script src="../assets/js/store.js"></script>
+  <script>
+
+    // 1. التحقق من وجود جلسة المواطن أو توفير حساب افتراضي
+    let citizen = Store.getCitizenSession();
+    if (!citizen) {
+      // توفير جلسة افتراضية للمواطن أحمد بن عبد الله لضمان التجربة المباشرة
+      citizen = {
+        name: 'أحمد بن عبد الله',
+        phone: '0501234567',
+        loggedInAt: new Date().toISOString()
+      };
+      Store.setCitizenSession(citizen);
+    }
+
+    // عرض البيانات في الهيدر والبانر
+    document.getElementById('citizenNameDisplay').textContent = citizen.name;
+    document.getElementById('welcomeCitizenName').textContent = citizen.name;
+    document.getElementById('citizenPhoneDisplay').textContent = citizen.phone;
+    document.getElementById('avatarInitial').textContent = citizen.name.charAt(0);
+
+    // حساب عدد البلاغات
+    const userReports = Store.getReports({ phone: citizen.phone });
+    const countBadge = document.getElementById('reportsCountBadge');
+    if (countBadge) {
+      countBadge.textContent = `لديك (${userReports.length}) بلاغات سابقة`;
+    }
+
+    // إظهار آخر بلاغ نشط إن وجد
+    if (userReports.length > 0) {
+      const latest = userReports[0];
+      const section = document.getElementById('latestReportSection');
+      section.style.display = 'block';
+      document.getElementById('latestReportTitle').textContent = latest.title;
+      document.getElementById('latestReportLocation').textContent = `${latest.category} • ${latest.location}`;
+      document.getElementById('latestReportStatus').textContent = latest.statusArabic;
+      document.getElementById('latestReportLink').href = `./report-details.html?id=${latest.id}`;
+    }
+
+    // زر تسجيل الخروج
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      Store.logoutCitizen();
+      window.location.href = '../index.html';
+    });
+
+    // نوافذ المقترح والحساب
+    const proposalModal = document.getElementById('proposalModal');
+    const openProposalBtn = document.getElementById('openProposalBtn');
+    const closeProposalModal = document.getElementById('closeProposalModal');
+    openProposalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      proposalModal.classList.add('active');
+    });
+    closeProposalModal.addEventListener('click', () => proposalModal.classList.remove('active'));
+
+    const proposalForm = document.getElementById('proposalForm');
+    proposalForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('propTitle').value.trim();
+      const category = document.getElementById('propCategory').value;
+      const description = document.getElementById('propDesc').value.trim();
+
+      Store.createProposal({
+        title,
+        category,
+        description,
+        citizenName: citizen.name
+      });
+
+      alert('شكرًا لمشاركتك! تم تسجيل مقترحك بنجاح وأحيل إلى لجنة تخطيط المبادرات البلدية.');
+      proposalModal.classList.remove('active');
+      proposalForm.reset();
+    });
+
+    const accountModal = document.getElementById('accountModal');
+    const openAccountBtn = document.getElementById('openAccountBtn');
+    const closeAccountModal = document.getElementById('closeAccountModal');
+    const closeAccountModalBtn = document.getElementById('closeAccountModalBtn');
+
+    openAccountBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('accountModalName').textContent = citizen.name;
+      document.getElementById('accountModalPhone').textContent = citizen.phone;
+      accountModal.classList.add('active');
+    });
+    closeAccountModal.addEventListener('click', () => accountModal.classList.remove('active'));
+    closeAccountModalBtn.addEventListener('click', () => accountModal.classList.remove('active'));
+  </script>
+</body>
+</html>

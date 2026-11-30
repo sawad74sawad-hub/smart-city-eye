@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تم إرسال البلاغ بنجاح | عين المدينة الذكية</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/portal-citizen.css">
+</head>
+<body>
+
+  <!-- Top Simple Nav -->
+  <header style="background-color: #ffffff; border-bottom: 1px solid var(--color-border); padding: 12px 0;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <a href="./dashboard.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+      <a href="./dashboard.html" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
+        الرئيسية
+      </a>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: var(--space-12);">
+    <div class="container">
+      
+      <div class="success-card">
+        
+        <div class="success-icon-badge">
+          ✓
+        </div>
+
+        <h1 style="font-size: var(--text-3xl); font-weight: 800; color: var(--color-primary); margin-bottom: var(--space-2);">
+          تم إرسال بلاغك بنجاح
+        </h1>
+        
+        <p style="font-size: var(--text-base); color: var(--color-text-muted); margin-bottom: var(--space-4);">
+          شكراً لحرصك ومشاركتك في تحسين مدينتنا. تم تسجيل البلاغ في النظام البلدي وسيباشر المختصون الإجراءات الميدانية.
+        </p>
+
+        <!-- صندوق رقم البلاغ البارز -->
+        <div class="report-id-display-box">
+          <div style="font-size: var(--text-xs); color: var(--color-text-subtle); margin-bottom: 6px;">
+            الرقم المرجعي للبلاغ
+          </div>
+          <div class="report-id-text" id="reportIdDisplay">
+            SCE-2026-00421
+          </div>
+        </div>
+
+        <p style="font-size: var(--text-sm); font-weight: 700; color: var(--color-accent-dark); margin-bottom: var(--space-8);">
+          📌 احتفظ برقم البلاغ لمتابعة حالته.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 380px; margin-inline: auto;">
+          <a id="trackThisReportBtn" href="./report-details.html" class="btn btn-primary btn-lg" style="border-radius: var(--radius-md);">
+            متابعة حالة هذا البلاغ الآن
+          </a>
+          <a href="./my-reports.html" class="btn btn-secondary" style="border-radius: var(--radius-md);">
+            عرض جميع بلاغاتي
+          </a>
+          <a href="./dashboard.html" class="btn btn-ghost btn-sm" style="color: var(--color-text-muted);">
+            العودة إلى الصفحة الرئيسية للمواطن
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // قراءة رقم البلاغ من الرابط (Query Param)
+    const urlParams = new URLSearchParams(window.location.search);
+    const reportId = urlParams.get('id') || 'SCE-2026-00421';
+
+    document.getElementById('reportIdDisplay').textContent = reportId;
+    document.getElementById('trackThisReportBtn').href = `./report-details.html?id=${reportId}`;
+  </script>
+</body>
+</html>

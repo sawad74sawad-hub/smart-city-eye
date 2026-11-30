@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تقديم بلاغ جديد | عين المدينة الذكية (V1.0)</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/portal-citizen.css">
+
+  <!-- Leaflet CSS & JS for Interactive OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    .mini-leaflet-map {
+      height: 220px;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      margin-top: 8px;
+      z-index: 1;
+    }
+    .ai-scanner-box {
+      background: linear-gradient(135deg, #07382b 0%, #0a4d3c 100%);
+      color: #ffffff;
+      padding: 1.25rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid #10b981;
+      box-shadow: 0 4px 12px rgba(10, 77, 60, 0.15);
+      animation: fadeIn 0.3s ease-in;
+    }
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Simple Nav -->
+  <header style="background-color: #ffffff; border-bottom: 1px solid var(--color-border); padding: 12px 0;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <a href="./dashboard.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12C3.8 6.8 7.6 4.5 12 4.5C16.4 4.5 20.2 6.8 22 12C20.2 17.2 16.4 19.5 12 19.5C7.6 19.5 3.8 17.2 2 12Z"/>
+            <circle cx="12" cy="10" r="1.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title-ar">عين المدينة الذكية</span>
+          <span class="brand-title-en">Smart City Eye</span>
+        </div>
+      </a>
+      <a href="./dashboard.html" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
+        العودة للرئيسية
+      </a>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: var(--space-8); padding-bottom: var(--space-12);">
+    <div class="container">
+      
+      <div class="report-form-card" style="max-width: 760px; margin: 0 auto;">
+        
+        <div style="text-align: center; margin-bottom: var(--space-8);">
+          <span class="ai-badge" style="margin-bottom: 8px;">📷 التقاط الكاميرا + تحليل الذكاء الاصطناعي التلقائي</span>
+          <h1 style="font-size: var(--text-3xl); color: var(--color-primary); margin-bottom: var(--space-2);">
+            تقديم بلاغ جديد
+          </h1>
+          <p style="font-size: var(--text-base); color: var(--color-text-muted);">
+            التقط صورة المشكلة بكاميرا الجهاز؛ وسيقوم نظام الذكاء الاصطناعي بتصنيف الخلل وتوجيهه للقسم المختص فوراً.
+          </p>
+        </div>
+
+        <form id="submitReportForm">
+
+          <!-- 1. الموقع الجغرافي وخريطة Leaflet (Section 4 في PRD) -->
+          <div class="form-group" style="margin-bottom: var(--space-8);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label class="form-label" style="font-size: var(--text-base); margin-bottom: 0;">
+                1. تحديد الموقع الجغرافي تلقائياً (GPS & الخريطة الحضرية) <span style="color: #dc2626;">*</span>
+              </label>
+              <button type="button" id="btnGeolocate" class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 4px 10px; border-radius: var(--radius-full);">
+                📍 إعادة التحديد التلقائي
+              </button>
+            </div>
+            
+            <div id="reportMiniMap" class="mini-leaflet-map"></div>
+
+            <div style="margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 8px;">
+              <input 
+                type="text" 
+                id="reportLocationAddress" 
+                class="form-control" 
+                placeholder="جاري رصد إحداثيات GPS الحقيقية من جهازك..." 
+                readonly
+                style="background: #fbfbf9; font-size: 13px;"
+                required
+              >
+              <span style="font-size: 11px; font-family: monospace; color: var(--color-text-subtle); align-self: center;" id="gpsCoordsText">في انتظار GPS...</span>
+            </div>
+            <div id="gpsAlertBox" style="display:none; margin-top: 6px; padding: 8px 12px; border-radius: 6px; font-size: 11px;"></div>
+          </div>
+
+          <!-- 2. التقاط صورة المشكلة بالكاميرا (إلزامي - Section 3.2 في PRD) -->
+          <div class="form-group" style="margin-bottom: var(--space-8);">
+            <label class="form-label" style="font-size: var(--text-base); color: var(--color-primary);">
+              2. التقاط صورة المشكلة بكاميرا الجهاز <span style="color: #dc2626; font-size: 12px;">(إلزامي بموجب النظام - الكاميرا المباشرة فقط)</span>
+            </label>
+            
+            <!-- منطقة الكاميرا -->
+            <div id="cameraZone" style="border: 2px dashed #059669; border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; background: #f0fdf4; cursor: pointer; transition: all 0.2s ease;">
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
+              <div style="font-size: 40px; margin-bottom: 6px;">📷</div>
+              <strong style="color: #065f46; font-size: 15px; display: block; margin-bottom: 4px;">اضغط لفتح كاميرا الهاتف والتقاط صورة الخلل</strong>
+              <span style="font-size: 12px; color: #047857;">بموجب وثيقة النظام، يلزم التقاط الصورة فوراً عبر الكاميرا لتفعيل الفحص الذكي وتفادي اختيار صور قديمة</span>
+            </div>
+
+            <!-- بطاقة التحليل الذكي للذكاء الاصطناعي (تظهر فور التقاط الصورة) -->
+            <div id="aiAnalysisCard" style="display: none; margin-top: 1rem;" class="ai-scanner-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <span class="ai-badge">✓ تم المسح الذكي والتصنيف التلقائي</span>
+                <span style="font-family: monospace; font-size: 12px; color: #34d399;" id="aiConfidence">97.2% دقة التحليل</span>
+              </div>
+
+              <div style="display: flex; gap: 1rem; align-items: center; background: rgba(255,255,255,0.08); padding: 12px; border-radius: var(--radius-md);">
+                <img id="mainPhotoImg" src="" style="width: 90px; height: 75px; object-fit: cover; border-radius: 6px; border: 1px solid #10b981;" alt="صورة المشكلة">
+                <div>
+                  <div style="font-size: 11px; color: #a7f3d0;">نوع المشكلة المكتشف تلقائياً (AI Class):</div>
+                  <strong style="font-size: 16px; color: #ffffff;" id="aiCategoryTitle">أضرار الطرق والشوارع</strong>
+                  <div style="font-size: 12px; color: #e2e8f0; margin-top: 3px;">
+                    القسم البلدي المسؤول: <span id="aiDeptTitle" style="color: #fbbf24; font-weight: 700;">قسم صيانة الطرق والجسور</span>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="retakePhotoBtn" class="btn btn-secondary btn-sm" style="margin-top: 10px; font-size: 12px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25);">
+                🔄 إعادة التقاط الصورة
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. وصف إضافي اختياري (Section 3.1) -->
+          <div class="form-group" style="margin-bottom: var(--space-6);">
+            <label class="form-label" for="reportDesc" style="font-size: var(--text-base);">
+              3. وصف إضافي من المواطن (اختياري)
+            </label>
+            <textarea 
+              id="reportDesc" 
+              class="form-control" 
+              rows="3" 
+              placeholder="يمكنك كتابة تفاصيل إضافية أو معلم مميز لمساعدة الفرق الميدانية على الوصول السريع..."
+            ></textarea>
+          </div>
+
+          <!-- 4. صورة إضافية اختيارية بالكاميرا (Section 3.2) -->
+          <div class="form-group" style="margin-bottom: var(--space-8);">
+            <label class="form-label" style="font-size: var(--text-base);">
+              4. صورة إضافية داعمة بالكاميرا (اختياري)
+            </label>
+            <div id="extraPhotoZone" style="border: 1px dashed var(--color-border); border-radius: var(--radius-md); padding: 12px; text-align: center; background: #fafaf8; cursor: pointer;">
+              <input type="file" id="extraPhotoInput" accept="image/*" capture="environment" style="display: none;">
+              <span style="font-size: 13px; color: var(--color-text-muted);">📷 اضغط هنا لالتقاط زاوية أخرى بكاميرا الجهاز (اختياري)</span>
+            </div>
+            <div id="extraPhotoPreview" style="display: none; margin-top: 8px;">
+              <img id="extraPhotoImg" src="" style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid var(--color-border);" alt="صورة إضافية">
+              <span style="font-size: 11px; color: var(--color-secondary); margin-inline-start: 8px;">✓ تم التقاط الصورة الإضافية</span>
+            </div>
+          </div>
+
+          <!-- 5. زر إرسال البلاغ -->
+          <button type="submit" id="btnSubmitReport" class="btn btn-primary btn-lg" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+            🚀 إرسال البلاغ واعتماد التوجيه الذكي
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../assets/js/store.js"></script>
+  <script>
+    // التأكد من الجلسة
+    let citizen = Store.getCitizenSession();
+    if (!citizen) {
+      citizen = { name: 'أحمد بن عبد الله', phone: '0501234567' };
+      Store.setCitizenSession(citizen);
+    }
+
+    // المتغيرات التشغيلية للبلاغ
+    let currentCoords = { lat: 24.7136, lng: 46.6753 };
+    let capturedMainPhoto = '';
+    let capturedExtraPhoto = '';
+    let detectedCategory = null;
+    let miniMap = null;
+    let mapMarker = null;
+
+    // 1. تهيئة خريطة Leaflet
+    function initMiniMap(lat, lng, accuracy = 15) {
+      if (typeof L === 'undefined') return;
+      const mapDiv = document.getElementById('reportMiniMap');
+      if (!mapDiv) return;
+
+      if (!miniMap) {
+        miniMap = L.map('reportMiniMap').setView([lat, lng], 15);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+        }).addTo(miniMap);
+
+        mapMarker = L.marker([lat, lng], { draggable: true }).addTo(miniMap)
+          .bindPopup(`<b>موقعك الحقيقي (GPS)</b><br>خط عرض: ${lat.toFixed(5)}<br>خط طول: ${lng.toFixed(5)}<br>دقة: ${accuracy} متر`)
+          .openPopup();
+
+        mapMarker.on('dragend', function(e) {
+          const pos = e.target.getLatLng();
+          currentCoords = { lat: pos.lat, lng: pos.lng };
+          document.getElementById('gpsCoordsText').textContent = `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`;
+          reverseGeocode(pos.lat, pos.lng);
+        });
+
+        miniMap.on('click', function(e) {
+          mapMarker.setLatLng(e.latlng);
+          currentCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
+          document.getElementById('gpsCoordsText').textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+          reverseGeocode(e.latlng.lat, e.latlng.lng);
+        });
+      } else {
+        miniMap.setView([lat, lng], 16);
+        mapMarker.setLatLng([lat, lng]);
+        mapMarker.bindPopup(`<b>موقعك الحقيقي (GPS)</b><br>خط عرض: ${lat.toFixed(5)}<br>خط طول: ${lng.toFixed(5)}<br>دقة: ${accuracy} متر`).openPopup();
+      }
+      document.getElementById('gpsCoordsText').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)} (دقة: ${accuracy}م)`;
+    }
+
+    // جلب اسم الشارع والحي عبر OpenStreetMap Nominatim
+    function reverseGeocode(lat, lng) {
+      const addressInput = document.getElementById('reportLocationAddress');
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ar`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.display_name && addressInput) {
+            addressInput.value = data.display_name;
+          }
+        })
+        .catch(() => {});
+    }
+
+    // تحديد الموقع عبر GPS الحقيقي (navigator.geolocation.getCurrentPosition)
+    function locateCitizenGPS() {
+      const btn = document.getElementById('btnGeolocate');
+      const statusText = document.getElementById('gpsCoordsText');
+      const addressInput = document.getElementById('reportLocationAddress');
+      const alertBox = document.getElementById('gpsAlertBox');
+
+      if (btn) btn.textContent = '⏳ جاري رصد إحداثيات GPS الحقيقية...';
+      if (statusText) statusText.textContent = 'جاري الاتصال بـ GPS...';
+
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const realLat = pos.coords.latitude;
+            const realLng = pos.coords.longitude;
+            const accuracy = Math.round(pos.coords.accuracy || 10);
+
+            currentCoords = { lat: realLat, lng: realLng };
+
+            if (btn) btn.textContent = '✓ تم تحديد موقعك الفعلي';
+            if (statusText) statusText.textContent = `${realLat.toFixed(5)}, ${realLng.toFixed(5)} (دقة: ${accuracy}م)`;
+            if (addressInput) addressInput.value = `الموقع الفعلي للجهاز: ${realLat.toFixed(5)}, ${realLng.toFixed(5)}`;
+
+            initMiniMap(realLat, realLng, accuracy);
+
+            if (alertBox) alertBox.style.display = 'none';
+
+            // جلب اسم الحي والشارع الدقيق
+            reverseGeocode(realLat, realLng);
+          },
+          (err) => {
+            let msg = 'تعذر الحصول على إحداثيات GPS الدقيقة.';
+            if (err.code === 1) {
+              msg = 'تم رفض الإذن بمشاركة الموقع من قبل المتصفح. يرجى تفعيل إذن الموقع.';
+            } else if (err.code === 2) {
+              msg = 'خدمة الموقع الجغرافي GPS غير متاحة حالياً على الجهاز.';
+            } else if (err.code === 3) {
+              msg = 'انتهت مهلة رصد القمر الصناعي / GPS.';
+            }
+
+            if (window.location.protocol === 'file:') {
+              msg += ' (تنبيه: المتصفحات تحظر وصول الـ GPS عند فتح الملف بـ file://؛ يرجى فتح المشروع عبر Live Server في VS Code على http://localhost:5500).';
+            }
+
+            if (btn) btn.textContent = '📍 إعادة المحاولة بالـ GPS';
+            if (statusText) statusText.textContent = 'تعذر رصد GPS تلقائياً';
+            if (alertBox) {
+              alertBox.style.display = 'block';
+              alertBox.style.background = '#fef2f2';
+              alertBox.style.color = '#991b1b';
+              alertBox.style.border = '1px solid #fecaca';
+              alertBox.innerHTML = `⚠️ ${msg}`;
+            }
+
+            initMiniMap(currentCoords.lat, currentCoords.lng);
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      } else {
+        alert('متصفحك لا يدعم خاصية تحديد الموقع الجغرافي Geolocation.');
+        initMiniMap(currentCoords.lat, currentCoords.lng);
+      }
+    }
+
+    // 2. معالجة التقاط الكاميرا وتحليل الذكاء الاصطناعي
+    const cameraZone = document.getElementById('cameraZone');
+    const cameraInput = document.getElementById('cameraInput');
+    const aiAnalysisCard = document.getElementById('aiAnalysisCard');
+    const mainPhotoImg = document.getElementById('mainPhotoImg');
+    const retakePhotoBtn = document.getElementById('retakePhotoBtn');
+
+    cameraZone.addEventListener('click', () => cameraInput.click());
+    retakePhotoBtn.addEventListener('click', () => cameraInput.click());
+
+    cameraInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        capturedMainPhoto = event.target.result;
+        mainPhotoImg.src = capturedMainPhoto;
+        cameraZone.style.display = 'none';
+        aiAnalysisCard.style.display = 'block';
+
+        // محاكاة محرك الذكاء الاصطناعي لتصنيف الخلل وتوجيه القسم
+        const aiResult = Store.classifyImageByAI(capturedMainPhoto);
+        detectedCategory = aiResult.category;
+
+        document.getElementById('aiCategoryTitle').textContent = aiResult.category.arabic;
+        document.getElementById('aiDeptTitle').textContent = aiResult.category.department;
+        document.getElementById('aiConfidence').textContent = `${(aiResult.confidence * 100).toFixed(1)}% دقة التحليل`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 3. صورة إضافية اختيارية
+    const extraPhotoZone = document.getElementById('extraPhotoZone');
+    const extraPhotoInput = document.getElementById('extraPhotoInput');
+    const extraPhotoPreview = document.getElementById('extraPhotoPreview');
+    const extraPhotoImg = document.getElementById('extraPhotoImg');
+
+    extraPhotoZone.addEventListener('click', () => extraPhotoInput.click());
+    extraPhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        capturedExtraPhoto = event.target.result;
+        extraPhotoImg.src = capturedExtraPhoto;
+        extraPhotoZone.style.display = 'none';
+        extraPhotoPreview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 4. إرسال البلاغ
+    const submitForm = document.getElementById('submitReportForm');
+    submitForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // التحقق من إلزامية الصورة الرئيسية المأخوذة بالكاميرا (PRD 3.2)
+      if (!capturedMainPhoto) {
+        alert('تنبيه نظامي: التقاط صورة المشكلة بكاميرا الجهاز إلزامي لإتمام البلاغ.');
+        cameraInput.click();
+        return;
+      }
+
+      if (!detectedCategory) {
+        detectedCategory = AI_CATEGORIES.road_damage;
+      }
+
+      const description = document.getElementById('reportDesc').value.trim();
+      const locationAddress = document.getElementById('reportLocationAddress').value.trim() || 'حي الروضة - موقع محدد';
+
+      // إنشاء وحفظ البلاغ في Store
+      const newReport = Store.createReport({
+        category: detectedCategory.arabic,
+        categoryId: detectedCategory.id,
+        department: detectedCategory.department,
+        title: `بلاغ: ${detectedCategory.arabic} - ${locationAddress.slice(0, 30)}`,
+        description: description || 'تم التقاط البلاغ وتحليله آلياً عبر الذكاء الاصطناعي.',
+        location: locationAddress,
+        lat: currentCoords.lat,
+        lng: currentCoords.lng,
+        citizenName: citizen.name,
+        citizenPhone: citizen.phone,
+        photo: capturedMainPhoto,
+        extraPhoto: capturedExtraPhoto || null,
+        aiConfidence: 0.97
+      });
+
+      // التوجيه فوراً لصفحة النجاح مع رقم البلاغ
+      window.location.href = `./report-success.html?id=${newReport.id}`;
+    });
+
+    // بدء تشغيل الخريطة والـ GPS عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      locateCitizenGPS();
+    });
+  </script>
+</body>
+</html>
