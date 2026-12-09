@@ -152,6 +152,9 @@
                 </div>
               </div>
 
+              <div style="margin-top: 8px; font-size: 12px; color: #d1fae5;">التصنيف غير صحيح؟ غيّره:
+                <select id="aiCategorySelect" style="margin-top: 4px; width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #10b981; background: #064e3b; color: #fff; font-family: inherit;"></select>
+              </div>
               <button type="button" id="retakePhotoBtn" class="btn btn-secondary btn-sm" style="margin-top: 10px; font-size: 12px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25);">
                 🔄 إعادة التقاط الصورة
               </button>
@@ -199,16 +202,15 @@
   </main>
 
   <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/map-helper.js"></script>
   <script>
     // التأكد من الجلسة
     let citizen = Store.getCitizenSession();
-    if (!citizen) {
-      citizen = { name: 'أحمد بن عبد الله', phone: '0501234567' };
-      Store.setCitizenSession(citizen);
-    }
+    if (!citizen) { window.location.replace('./login.html'); throw new Error('no-session'); }
 
     // المتغيرات التشغيلية للبلاغ
-    let currentCoords = { lat: 24.7136, lng: 46.6753 };
+    let currentCoords = { lat: CITY.center[0], lng: CITY.center[1] };
+    let lastAi = null;
     let capturedMainPhoto = '';
     let capturedExtraPhoto = '';
     let detectedCategory = null;
@@ -222,13 +224,9 @@
       if (!mapDiv) return;
 
       if (!miniMap) {
-        miniMap = L.map('reportMiniMap').setView([lat, lng], 15);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-        }).addTo(miniMap);
+        miniMap = MapHelper.create('reportMiniMap', [lat, lng], 16);
 
-        mapMarker = L.marker([lat, lng], { draggable: true }).addTo(miniMap)
+        mapMarker = L.marker([lat, lng], { draggable: true, icon: MapHelper.pin('submitted') }).addTo(miniMap)
           .bindPopup(`<b>موقعك الحقيقي (GPS)</b><br>خط عرض: ${lat.toFixed(5)}<br>خط طول: ${lng.toFixed(5)}<br>دقة: ${accuracy} متر`)
           .openPopup();
 
@@ -254,9 +252,14 @@
     }
 
     // جلب اسم الشارع والحي عبر OpenStreetMap Nominatim
+    let _rgTimer = null;
     function reverseGeocode(lat, lng) {
+      clearTimeout(_rgTimer);
+      _rgTimer = setTimeout(() => doReverseGeocode(lat, lng), 700);
+    }
+    function doReverseGeocode(lat, lng) {
       const addressInput = document.getElementById('reportLocationAddress');
-      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ar`)
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&lat=${lat}&lon=${lng}&accept-language=ar`)
         .then(res => res.json())
         .then(data => {
           if (data && data.display_name && addressInput) {
@@ -330,6 +333,26 @@
       }
     }
 
+    // ضغط الصورة قبل الحفظ (صور الهاتف الأصلية تتجاوز سعة التخزين المحلي)
+    function compressImage(dataUrl, maxSide = 1024, quality = 0.72) {
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(dataUrl), 4000);
+        const img = new Image();
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch (e) { resolve(dataUrl); }
+        };
+        img.onerror = () => { clearTimeout(timer); resolve(dataUrl); };
+        img.src = dataUrl;
+      });
+    }
+
     // 2. معالجة التقاط الكاميرا وتحليل الذكاء الاصطناعي
     const cameraZone = document.getElementById('cameraZone');
     const cameraInput = document.getElementById('cameraInput');
@@ -345,22 +368,30 @@
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = (event) => {
-        capturedMainPhoto = event.target.result;
+      reader.onload = async (event) => {
+        capturedMainPhoto = await compressImage(event.target.result);
         mainPhotoImg.src = capturedMainPhoto;
         cameraZone.style.display = 'none';
         aiAnalysisCard.style.display = 'block';
 
-        // محاكاة محرك الذكاء الاصطناعي لتصنيف الخلل وتوجيه القسم
-        const aiResult = Store.classifyImageByAI(capturedMainPhoto);
-        detectedCategory = aiResult.category;
+        // تصنيف آلي تجريبي (محاكاة)، ويمكن للمواطن تصحيحه من القائمة
+        lastAi = Store.classifyImageByAI(file.name || '', document.getElementById('reportDesc').value);
+        detectedCategory = lastAi.category;
 
-        document.getElementById('aiCategoryTitle').textContent = aiResult.category.arabic;
-        document.getElementById('aiDeptTitle').textContent = aiResult.category.department;
-        document.getElementById('aiConfidence').textContent = `${(aiResult.confidence * 100).toFixed(1)}% دقة التحليل`;
+        const sel = document.getElementById('aiCategorySelect');
+        sel.innerHTML = Object.values(AI_CATEGORIES).map(c => `<option value="${c.id}">${c.arabic}</option>`).join('');
+        sel.value = detectedCategory.id;
+        sel.onchange = () => { detectedCategory = AI_CATEGORIES[sel.value]; showAiCategory(); };
+        showAiCategory();
+        document.getElementById('aiConfidence').textContent = `${lastAi.confidence} اقتراح آلي`;
       };
       reader.readAsDataURL(file);
     });
+
+    function showAiCategory() {
+      document.getElementById('aiCategoryTitle').textContent = detectedCategory.arabic;
+      document.getElementById('aiDeptTitle').textContent = detectedCategory.department;
+    }
 
     // 3. صورة إضافية اختيارية
     const extraPhotoZone = document.getElementById('extraPhotoZone');
@@ -374,8 +405,8 @@
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = (event) => {
-        capturedExtraPhoto = event.target.result;
+      reader.onload = async (event) => {
+        capturedExtraPhoto = await compressImage(event.target.result, 800);
         extraPhotoImg.src = capturedExtraPhoto;
         extraPhotoZone.style.display = 'none';
         extraPhotoPreview.style.display = 'block';
@@ -400,12 +431,14 @@
       }
 
       const description = document.getElementById('reportDesc').value.trim();
-      const locationAddress = document.getElementById('reportLocationAddress').value.trim() || 'حي الروضة - موقع محدد';
+      const locationAddress = document.getElementById('reportLocationAddress').value.trim() || 'موقع محدد على الخريطة';
 
       // إنشاء وحفظ البلاغ في Store
-      const newReport = Store.createReport({
+      let newReport;
+      try {
+        newReport = Store.createReport({
         category: detectedCategory.arabic,
-        categoryId: detectedCategory.id,
+        categoryKey: detectedCategory.id,
         department: detectedCategory.department,
         title: `بلاغ: ${detectedCategory.arabic} - ${locationAddress.slice(0, 30)}`,
         description: description || 'تم التقاط البلاغ وتحليله آلياً عبر الذكاء الاصطناعي.',
@@ -416,8 +449,12 @@
         citizenPhone: citizen.phone,
         photo: capturedMainPhoto,
         extraPhoto: capturedExtraPhoto || null,
-        aiConfidence: 0.97
+        aiConfidence: lastAi ? lastAi.confidence : '—'
       });
+      } catch (err) {
+        alert(err.code === 'STORAGE_FULL' ? 'مساحة التخزين في المتصفح ممتلئة. احذف بعض البيانات أو التقط صورة أصغر.' : 'تعذر حفظ البلاغ، حاول مرة أخرى.');
+        return;
+      }
 
       // التوجيه فوراً لصفحة النجاح مع رقم البلاغ
       window.location.href = `./report-success.html?id=${newReport.id}`;

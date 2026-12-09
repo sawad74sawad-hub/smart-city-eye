@@ -172,6 +172,7 @@
   </main>
 
   <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/map-helper.js"></script>
   <script>
     const urlParams = new URLSearchParams(window.location.search);
     const reportId = urlParams.get('id') || 'SCE-2026-00421';
@@ -205,16 +206,12 @@
       }
 
       // تهيئة خريطة Leaflet لموقع البلاغ
-      const lat = report.lat || 24.7136;
-      const lng = report.lng || 46.6753;
+      const lat = Number.isFinite(report.lat) ? report.lat : CITY.center[0];
+      const lng = Number.isFinite(report.lng) ? report.lng : CITY.center[1];
       if (typeof L !== 'undefined') {
-        const miniMap = L.map('detailsMiniMap').setView([lat, lng], 15);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-        }).addTo(miniMap);
-        L.marker([lat, lng]).addTo(miniMap)
-          .bindPopup(`<b>${report.category}</b><br>${report.location}`)
+        const miniMap = MapHelper.create('detailsMiniMap', [lat, lng], 17);
+        L.marker([lat, lng], { icon: MapHelper.pin(report.status) }).addTo(miniMap)
+          .bindPopup(`<b>${esc(report.category)}</b><br>${esc(report.location)}<br><a href="${MapHelper.gmapsUrl(lat, lng)}" target="_blank" rel="noopener">فتح في خرائط Google</a>`)
           .openPopup();
       }
 

@@ -31,7 +31,7 @@
           <div class="citizen-avatar" id="avatarInitial">م</div>
           <div>
             <div class="citizen-user-name" id="citizenNameDisplay">المواطن</div>
-            <div class="citizen-user-phone" id="citizenPhoneDisplay">0500000000</div>
+            <div class="citizen-user-phone" id="citizenPhoneDisplay">07700000000</div>
           </div>
         </div>
         <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-full);">
@@ -222,15 +222,7 @@
 
     // 1. التحقق من وجود جلسة المواطن أو توفير حساب افتراضي
     let citizen = Store.getCitizenSession();
-    if (!citizen) {
-      // توفير جلسة افتراضية للمواطن أحمد بن عبد الله لضمان التجربة المباشرة
-      citizen = {
-        name: 'أحمد بن عبد الله',
-        phone: '0501234567',
-        loggedInAt: new Date().toISOString()
-      };
-      Store.setCitizenSession(citizen);
-    }
+    if (!citizen) { window.location.replace('./login.html'); throw new Error('no-session'); }
 
     // عرض البيانات في الهيدر والبانر
     document.getElementById('citizenNameDisplay').textContent = citizen.name;
@@ -251,7 +243,7 @@
       const section = document.getElementById('latestReportSection');
       section.style.display = 'block';
       document.getElementById('latestReportTitle').textContent = latest.title;
-      document.getElementById('latestReportLocation').textContent = `${latest.category} • ${latest.location}`;
+      document.getElementById('latestReportLocation').textContent = `${esc(latest.category)} • ${esc(latest.location)}`;
       document.getElementById('latestReportStatus').textContent = latest.statusArabic;
       document.getElementById('latestReportLink').href = `./report-details.html?id=${latest.id}`;
     }

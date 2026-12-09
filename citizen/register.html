@@ -59,7 +59,7 @@
             type="tel" 
             id="regPhone" 
             class="form-control" 
-            placeholder="مثال: 0501234567" 
+            placeholder="مثال: 07701234567" 
             required 
             dir="ltr"
             autocomplete="tel"
@@ -122,13 +122,8 @@
       }
 
       // حفظ الجلسة فوراً وتوجيه المواطن
-      const citizen = {
-        name: name,
-        phone: phone,
-        loggedInAt: new Date().toISOString()
-      };
-
-      Store.setCitizenSession(citizen);
+      const res = Store.registerCitizen({ name, phone, password: pass });
+      if (!res.success) { alert(res.message); return; }
       alert('تم إنشاء حسابك بنجاح! مرحباً بك في عين المدينة الذكية.');
       window.location.href = './dashboard.html';
     });

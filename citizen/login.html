@@ -47,7 +47,7 @@
             type="tel" 
             id="citizenPhone" 
             class="form-control" 
-            placeholder="مثال: 0501234567" 
+            placeholder="مثال: 07701234567" 
             required 
             dir="ltr"
             autocomplete="tel"
@@ -97,28 +97,14 @@
 
     // تعبئة سريعة للتجربة
     quickDemoBtn.addEventListener('click', () => {
-      phoneInput.value = '0501234567';
-      passInput.value = '123';
+      phoneInput.value = '07701234567';
+      passInput.value = '123456';
     });
 
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const phone = phoneInput.value.trim();
-      const pass = passInput.value.trim();
-
-      if (!phone || !pass) {
-        alert('يرجى إدخال رقم الهاتف وكلمة المرور.');
-        return;
-      }
-
-      // حفظ جلسة المواطن
-      const citizen = {
-        name: phone === '0501234567' ? 'أحمد بن عبد الله' : 'مواطن مسجل',
-        phone: phone,
-        loggedInAt: new Date().toISOString()
-      };
-
-      Store.setCitizenSession(citizen);
+      const res = Store.loginCitizen(phoneInput.value, passInput.value);
+      if (!res.success) { alert(res.message); return; }
       window.location.href = './dashboard.html';
     });
   </script>

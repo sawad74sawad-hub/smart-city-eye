@@ -79,10 +79,7 @@
   <script>
 
     let citizen = Store.getCitizenSession();
-    if (!citizen) {
-      citizen = { name: 'أحمد بن عبد الله', phone: '0501234567' };
-      Store.setCitizenSession(citizen);
-    }
+    if (!citizen) { window.location.replace('./login.html'); throw new Error('no-session'); }
 
     const reports = Store.getReports({ phone: citizen.phone });
     const container = document.getElementById('reportsListContainer');
@@ -100,7 +97,7 @@
         let statusBadgeStyle = 'background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a;';
         if (report.status === 'resolved') {
           statusBadgeStyle = 'background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;';
-        } else if (report.status === 'received') {
+        } else if (report.status === 'submitted') {
           statusBadgeStyle = 'background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;';
         }
 
@@ -130,14 +127,14 @@
                     ${report.id}
                   </span>
                   <span style="font-size: 12px; font-weight: 700; color: var(--color-text-muted);">
-                    ${report.category}
+                    ${esc(report.category)}
                   </span>
                 </div>
                 
-                <h4>${report.title}</h4>
+                <h4>${esc(report.title)}</h4>
                 
                 <div class="report-item-meta">
-                  <span>📍 ${report.location}</span>
+                  <span>📍 ${esc(report.location)}</span>
                   <span>•</span>
                   <span>📅 ${report.date} (${report.time})</span>
                 </div>
@@ -146,7 +143,7 @@
 
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0;">
               <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; ${statusBadgeStyle}">
-                ${report.statusArabic}
+                ${esc(report.statusArabic)}
               </span>
               <span style="font-size: 12px; font-weight: 700; color: var(--color-primary);">
                 عرض التفاصيل ←

@@ -10,7 +10,28 @@
  * 5. الحالات المعتمدة: تم الإرسال، قيد المراجعة، قيد المعالجة، تمت المعالجة، مرفوض
  */
 
+// =========================================================================
+// إعدادات المدينة (غيّرها هنا فقط ليتحول المشروع كله لمدينة أخرى)
+// =========================================================================
+const CITY = { name: 'الكوت', country: 'العراق', center: [32.5128, 45.8182], zoom: 13 };
+const SCHEMA_VERSION = '2';
+
+// تهريب النصوص قبل وضعها داخل innerHTML (حماية من حقن الأكواد XSS)
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// تجزئة بسيطة لكلمات المرور في النسخة التجريبية (ليست بديلاً عن خادم حقيقي)
+function demoHash(str) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function localDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
 const STORAGE_KEYS = {
+  CITIZENS: 'sce_prd_citizens',
   REPORTS: 'sce_prd_reports',
   CITIZEN_SESSION: 'sce_prd_citizen_session',
   GOV_SESSION: 'sce_prd_gov_session',
@@ -142,6 +163,15 @@ const OFFICIAL_STAFF_DATABASE = [
 ];
 
 // 3. مشاريع تطوير المدينة (Section 9 في وثيقة المشروع)
+const STAFF_USERNAMES = { 'EMP-SYS-0010': 'admin@city.gov', 'EMP-MUN-9901': 'director@city.gov', 'EMP-ROADS-4420': 'roads@city.gov', 'EMP-LIGHT-3310': 'lighting@city.gov', 'EMP-WATER-5520': 'water@city.gov', 'EMP-PARKS-7740': 'parks@city.gov' };
+OFFICIAL_STAFF_DATABASE.forEach((st, i) => {
+  st.id = st.id || ('STF-' + String(i + 1).padStart(2, '0'));
+  st.username = STAFF_USERNAMES[st.barcode] || (st.barcode.toLowerCase() + '@city.gov');
+  st.password = '123';
+  st.activationCode = st.accessCode;
+  st.lastLogin = st.lastLogin || '—';
+});
+
 const DEFAULT_DEV_PROJECTS = [
   {
     id: 'PRJ-2026-01',
@@ -149,9 +179,9 @@ const DEFAULT_DEV_PROJECTS = [
     type: 'تطوير مساحات خضراء وبيئة حضرية',
     department: 'قسم الحدائق والتشجير والمساحات العامة',
     location: 'حي الروضة - التقاطع الشرقي',
-    lat: 24.7190,
-    lng: 46.6850,
-    budget: '4,200,000 ريال',
+    lat: 32.51604,
+    lng: 45.82402,
+    budget: '1,470,000,000 دينار عراقي',
     progress: 75,
     status: 'قيد التنفيذ الميداني',
     expectedDate: 'مارس 2027',
@@ -164,9 +194,9 @@ const DEFAULT_DEV_PROJECTS = [
     type: 'تطوير بنية تحتية وطرق',
     department: 'قسم صيانة الطرق والجسور',
     location: 'طريق الملك فيصل الرابط بين الأحياء',
-    lat: 24.7110,
-    lng: 46.6710,
-    budget: '8,900,000 ريال',
+    lat: 32.51124,
+    lng: 45.81562,
+    budget: '3,115,000,000 دينار عراقي',
     progress: 45,
     status: 'قيد التنفيذ الميداني',
     expectedDate: 'يوليو 2027',
@@ -179,9 +209,9 @@ const DEFAULT_DEV_PROJECTS = [
     type: 'استدامة وترشيد طاقة',
     department: 'قسم الإنارة والشبكات الكهربائية',
     location: 'طريق الأمير نايف وممشى النخيل',
-    lat: 24.7350,
-    lng: 46.6620,
-    budget: '2,650,000 ريال',
+    lat: 32.52564,
+    lng: 45.81022,
+    budget: '927,500,000 دينار عراقي',
     progress: 90,
     status: 'مرحلة الفحص والتشغيل التجريبي',
     expectedDate: 'يناير 2027',
@@ -199,10 +229,10 @@ const DEFAULT_REPORTS = [
     title: 'هبوط إسفلتي عميق أمام مجمع المدارس',
     description: 'تصدع وهبوط حاد في طبقة الإسفلت يتسبب في عرقلة السير وإلحاق الضرر بالسيارات.',
     location: 'حي الروضة - شارع الملك فيصل',
-    lat: 24.7145,
-    lng: 46.6780,
+    lat: 32.51334,
+    lng: 45.81982,
     citizenName: 'أحمد بن عبد الله',
-    citizenPhone: '0501234567',
+    citizenPhone: '07701234567',
     date: '2026-11-28',
     time: '09:30 ص',
     status: 'in_progress', // submitted | under_review | in_progress | resolved | rejected
@@ -229,8 +259,8 @@ const DEFAULT_REPORTS = [
     title: 'أعمدة إنارة مطفأة في ممشى الحديقة الشمالية',
     description: 'انقطاع كامل للإنارة في خمسة أعمدة متتالية مما يسبب ظلاماً دامساً.',
     location: 'حي النخيل - ممشى الحديقة',
-    lat: 24.7310,
-    lng: 46.6630,
+    lat: 32.52324,
+    lng: 45.81082,
     citizenName: 'خالد السعيد',
     citizenPhone: '0559876543',
     date: '2026-11-29',
@@ -257,10 +287,10 @@ const DEFAULT_REPORTS = [
     title: 'تراكم مخلفات هدم وبناء في أرض فضاء',
     description: 'إلقاء مخلفات خرسانية تعيق حركة المشاة وتشوه المنظر العام.',
     location: 'حي الياسمين - شارع الإمام مسلم',
-    lat: 24.7860,
-    lng: 46.6520,
+    lat: 32.55624,
+    lng: 45.80422,
     citizenName: 'أحمد بن عبد الله',
-    citizenPhone: '0501234567',
+    citizenPhone: '07701234567',
     date: '2026-11-26',
     time: '11:40 ص',
     status: 'resolved',
@@ -287,8 +317,8 @@ const DEFAULT_REPORTS = [
     title: 'تدفق مياه من ماسورة رئيسية مكسورة',
     description: 'تسرب مستمر للمياه في الشارع الرئيسي يهدد بانهيار طبقة الأساس.',
     location: 'حي السلام - طريق الملك عبد الله',
-    lat: 24.7230,
-    lng: 46.7430,
+    lat: 32.51844,
+    lng: 45.85882,
     citizenName: 'سارة المنصور',
     citizenPhone: '0543219876',
     date: '2026-11-30',
@@ -312,6 +342,15 @@ const DEFAULT_REPORTS = [
 
 const Store = {
   init() {
+    if (localStorage.getItem('sce_schema') !== SCHEMA_VERSION) {
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('sce_schema', SCHEMA_VERSION);
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.CITIZENS)) {
+      localStorage.setItem(STORAGE_KEYS.CITIZENS, JSON.stringify([
+        { name: 'أحمد بن عبد الله', phone: '07701234567', hash: demoHash('123456:07701234567') }
+      ]));
+    }
     if (!localStorage.getItem(STORAGE_KEYS.REPORTS)) {
       localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(DEFAULT_REPORTS));
     }
@@ -328,7 +367,8 @@ const Store = {
   // ---------------------------------------------------------
   classifyImageByAI(imageNameOrData, hintText = '') {
     // محاكاة تحليل الرؤية الحاسوبية العميقة للصور
-    const combined = (imageNameOrData + ' ' + hintText).toLowerCase();
+    const raw = String(imageNameOrData || '');
+    const combined = ((raw.startsWith('data:') ? '' : raw) + ' ' + hintText).toLowerCase();
     
     for (const key of Object.keys(AI_CATEGORIES)) {
       const cat = AI_CATEGORIES[key];
@@ -337,6 +377,8 @@ const Store = {
           const confidence = (92 + Math.random() * 7).toFixed(1) + '%';
           return {
             categoryKey: cat.id,
+            category: cat,
+            simulated: true,
             categoryArabic: cat.arabic,
             department: cat.department,
             confidence: confidence,
@@ -357,6 +399,8 @@ const Store = {
     const confidence = (91 + Math.random() * 8).toFixed(1) + '%';
     return {
       categoryKey: picked.id,
+      category: picked,
+      simulated: true,
       categoryArabic: picked.arabic,
       department: picked.department,
       confidence: confidence,
@@ -373,11 +417,14 @@ const Store = {
     const staffList = JSON.parse(localStorage.getItem(STORAGE_KEYS.STAFF) || '[]');
     
     // البحث عن تطابق الرمز التفعيلي، الباركود، أو المعرف
-    const matched = staffList.find(s => 
-      s.barcode.toUpperCase() === clean || 
-      s.accessCode.toUpperCase() === clean ||
-      (s.name && s.name.includes(clean))
+    if (!clean) return { success: false, message: 'أدخل الرمز التفعيلي أو الباركود.' };
+    const matched = staffList.find(s =>
+      (s.barcode && s.barcode.toUpperCase() === clean) ||
+      (s.accessCode && s.accessCode.toUpperCase() === clean)
     );
+    if (matched && matched.status === 'disabled') {
+      return { success: false, message: 'هذا الحساب معطل حالياً. تواصل مع مدير النظام.' };
+    }
 
     if (matched) {
       this.setGovSession(matched);
@@ -410,48 +457,62 @@ const Store = {
     return list.find(r => r.id === id) || null;
   },
 
+  saveReports(list) {
+    localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(list));
+  },
+
   createReport(data) {
     this.init();
     const reports = this.getReports();
-    const newCount = reports.length + 1;
-    const padded = String(newCount).padStart(5, '0');
-    const newId = `SCE-2026-${padded}`;
+    const maxNum = reports.reduce((m, r) => { const n = parseInt(String(r.id).split('-').pop(), 10); return isNaN(n) ? m : Math.max(m, n); }, 0);
+    const newId = `SCE-${new Date().getFullYear()}-${String(maxNum + 1).padStart(5, '0')}`;
 
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
-    const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = localDate();
+    const timeStr = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+
+    const catKey = data.categoryKey || data.categoryId || 'road_damage';
+    const cat = AI_CATEGORIES[catKey] || AI_CATEGORIES.road_damage;
+    const department = data.department || cat.department;
+    const conf = typeof data.aiConfidence === 'number' ? (data.aiConfidence * 100).toFixed(1) + '%' : (data.aiConfidence || '—');
 
     const newReport = {
       id: newId,
-      categoryKey: data.categoryKey || 'road_damage',
-      category: data.category || 'أضرار الطرق والشوارع',
-      title: data.title || `بلاغ ${data.category}`,
+      categoryKey: cat.id,
+      category: data.category || cat.arabic,
+      title: data.title || `بلاغ ${data.category || cat.arabic}`,
       description: data.description || 'تم الرصد والرفع المباشر عبر الكاميرا ونظام تحديد المواقع.',
-      location: data.location || 'موقع محدد بدقة على خريطة المدينة',
-      lat: data.lat || (24.7136 + (Math.random() - 0.5) * 0.04),
-      lng: data.lng || (46.6753 + (Math.random() - 0.5) * 0.04),
+      location: data.location || 'موقع محدد على خريطة المدينة',
+      lat: Number.isFinite(data.lat) ? data.lat : CITY.center[0],
+      lng: Number.isFinite(data.lng) ? data.lng : CITY.center[1],
       citizenName: data.citizenName || 'مواطن',
-      citizenPhone: data.citizenPhone || '0501234567',
+      citizenPhone: data.citizenPhone || '',
       date: dateStr,
       time: timeStr,
       status: 'submitted',
       statusArabic: 'تم إرسال البلاغ',
-      department: data.department || 'قسم صيانة الطرق والجسور',
-      aiConfidence: data.aiConfidence || '95.4%',
-      aiDetectedFeature: data.aiDetectedFeature || 'تم التعرف الآلي عبر الكاميرا',
-      photo: data.photo, // إلزامية
-      completionPhoto: null, // اختيارية عند إكمال المعالجة
+      department: department,
+      aiConfidence: conf,
+      aiDetectedFeature: data.aiDetectedFeature || 'تصنيف آلي تجريبي مؤكد من المواطن',
+      photo: data.photo,
+      extraPhoto: data.extraPhoto || null,
+      completionPhoto: null,
       timeline: [
-        { step: 1, title: 'تم إرسال البلاغ', date: `${dateStr} ${timeStr}`, note: 'تم التقاط الصورة بالكاميرا وتحليلها آلياً بنجاح وتوليد الرقم المرجعي.', done: true, current: true },
-        { step: 2, title: 'قيد المراجعة', date: '', note: 'فحص غرفة العمليات البلدية ومراجعة التوجيه الآلي.', done: false },
-        { step: 3, title: 'قيد المعالجة', date: '', note: `مباشرة الفرقة الميدانية في (${data.department || 'القسم المختص'}).`, done: false },
+        { step: 1, title: 'تم إرسال البلاغ', date: `${dateStr} ${timeStr}`, note: 'تم تسجيل البلاغ وتوليد الرقم المرجعي بنجاح.', done: true, current: true },
+        { step: 2, title: 'قيد المراجعة', date: '', note: 'فحص غرفة العمليات البلدية ومراجعة التوجيه.', done: false },
+        { step: 3, title: 'قيد المعالجة', date: '', note: `مباشرة الفرقة الميدانية في (${department}).`, done: false },
         { step: 4, title: 'تمت معالجة المشكلة', date: '', note: 'إتمام المعالجة وفحص الجودة وإغلاق البلاغ.', done: false }
       ],
       internalNotes: []
     };
 
     reports.unshift(newReport);
-    localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+    try {
+      this.saveReports(reports);
+    } catch (e) {
+      const err = new Error('STORAGE_FULL');
+      err.code = 'STORAGE_FULL';
+      throw err;
+    }
     return newReport;
   },
 
@@ -461,8 +522,7 @@ const Store = {
     const report = reports.find(r => r.id === reportId);
     if (!report) return null;
 
-    const now = new Date();
-    const timeStr = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}`;
+    const timeStr = `${localDate()} ${new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })}`;
 
     const statusMap = {
       submitted: { arabic: 'تم إرسال البلاغ', idx: 0 },
@@ -527,18 +587,83 @@ const Store = {
   // ---------------------------------------------------------
   // الجلسات
   // ---------------------------------------------------------
+  // ---------------------------------------------------------
+  // حسابات المواطنين
+  // ---------------------------------------------------------
+  normalizePhone(raw) {
+    let p = String(raw || '').replace(/[\s\-()]/g, '');
+    if (p.startsWith('+964')) p = '0' + p.slice(4);
+    else if (p.startsWith('00964')) p = '0' + p.slice(5);
+    else if (/^7\d{9}$/.test(p)) p = '0' + p;
+    return p;
+  },
+
+  registerCitizen({ name, phone, password }) {
+    this.init();
+    const p = this.normalizePhone(phone);
+    if (!/^07[3-9]\d{8}$/.test(p)) return { success: false, message: 'اكتب رقم هاتف عراقي صحيحاً مثل 07701234567.' };
+    if (!name || name.trim().length < 3) return { success: false, message: 'اكتب اسمك الكامل.' };
+    if (!password || password.length < 6) return { success: false, message: 'كلمة المرور يجب ألا تقل عن 6 أحرف.' };
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.CITIZENS) || '[]');
+    if (list.some(c => c.phone === p)) return { success: false, message: 'هذا الرقم مسجل مسبقاً. سجّل الدخول بدلاً من ذلك.' };
+    const citizen = { name: name.trim(), phone: p, hash: demoHash(password + ':' + p) };
+    list.push(citizen);
+    localStorage.setItem(STORAGE_KEYS.CITIZENS, JSON.stringify(list));
+    const session = { name: citizen.name, phone: p, loggedInAt: new Date().toISOString() };
+    this.setCitizenSession(session);
+    return { success: true, citizen: session };
+  },
+
+  loginCitizen(phone, password) {
+    this.init();
+    const p = this.normalizePhone(phone);
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.CITIZENS) || '[]');
+    const c = list.find(x => x.phone === p);
+    if (!c || c.hash !== demoHash((password || '') + ':' + p)) return { success: false, message: 'رقم الهاتف أو كلمة المرور غير صحيحة.' };
+    const session = { name: c.name, phone: p, loggedInAt: new Date().toISOString() };
+    this.setCitizenSession(session);
+    return { success: true, citizen: session };
+  },
+
   getCitizenSession() {
     const raw = localStorage.getItem(STORAGE_KEYS.CITIZEN_SESSION);
-    return raw ? JSON.parse(raw) : { name: 'أحمد بن عبد الله', phone: '0501234567' };
+    return raw ? JSON.parse(raw) : null;
   },
 
   setCitizenSession(c) {
     localStorage.setItem(STORAGE_KEYS.CITIZEN_SESSION, JSON.stringify(c));
   },
 
+  logoutCitizen() {
+    localStorage.removeItem(STORAGE_KEYS.CITIZEN_SESSION);
+  },
+
+  // ---------------------------------------------------------
+  // الموظفون والجلسة الحكومية
+  // ---------------------------------------------------------
+  getStaffUsers() {
+    this.init();
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.STAFF) || '[]');
+  },
+
+  addStaffUser(user) {
+    const list = this.getStaffUsers();
+    list.push(user);
+    localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(list));
+    return user;
+  },
+
+  toggleStaffStatus(id) {
+    const list = this.getStaffUsers();
+    const u = list.find(x => x.id === id);
+    if (u && u.role !== 'system_admin') u.status = u.status === 'active' ? 'disabled' : 'active';
+    localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(list));
+    return u || null;
+  },
+
   getGovSession() {
     const raw = localStorage.getItem(STORAGE_KEYS.GOV_SESSION);
-    return raw ? JSON.parse(raw) : OFFICIAL_STAFF_DATABASE[0];
+    return raw ? JSON.parse(raw) : null;
   },
 
   setGovSession(s) {
@@ -547,6 +672,22 @@ const Store = {
 
   logoutGov() {
     localStorage.removeItem(STORAGE_KEYS.GOV_SESSION);
+  },
+
+  // ---------------------------------------------------------
+  // مقترحات المواطنين
+  // ---------------------------------------------------------
+  getProposals() {
+    this.init();
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROPOSALS) || '[]');
+  },
+
+  createProposal(p) {
+    const list = this.getProposals();
+    const item = Object.assign({ id: 'PRP-' + String(list.length + 1).padStart(4, '0'), date: localDate(), citizenPhone: '', status: 'قيد الدراسة' }, p);
+    list.unshift(item);
+    localStorage.setItem(STORAGE_KEYS.PROPOSALS, JSON.stringify(list));
+    return item;
   }
 };
 
@@ -556,6 +697,8 @@ if (typeof window !== 'undefined') {
   window.OFFICIAL_STAFF_DATABASE = OFFICIAL_STAFF_DATABASE;
   window.DEFAULT_DEV_PROJECTS = DEFAULT_DEV_PROJECTS;
   window.DEFAULT_REPORTS = DEFAULT_REPORTS;
+  window.CITY = CITY;
+  window.esc = esc;
   window.Store = Store;
 }
 if (typeof module !== 'undefined' && module.exports) {
